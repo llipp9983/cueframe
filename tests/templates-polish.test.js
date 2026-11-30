@@ -4,7 +4,7 @@ import { TEMPLATES, soonSpecs, withVignette, templateLayers } from '../src/core/
 
 describe('템플릿 다듬기', () => {
   it('모든 템플릿에 비네트가 글자·채팅창 아래, 그림 위에 한 번만 깔린다', () => {
-    for (const t of TEMPLATES) {
+    for (const t of TEMPLATES.filter((x) => !x.justChat)) {
       const names = t.wait.map((s) => s.file ?? s.kind)
       expect(names.filter((n) => n === 'vignette.png').length, t.id).toBe(1)
       const v = t.wait.findIndex((s) => s.file === 'vignette.png')
@@ -30,7 +30,7 @@ describe('템플릿 다듬기', () => {
     expect(soonSpecs(g).find((s) => s.role === 'title').box).toEqual(g.wait.find((s) => s.role === 'title').box)
   })
   it('모든 템플릿이 레이어로 만들어진다(곧 시작 포함)', () => {
-    for (const t of TEMPLATES) {
+    for (const t of TEMPLATES.filter((x) => !x.justChat)) {
       expect(templateLayers(t, 'x', 'wait').length).toBeGreaterThan(5)
       expect(templateLayers(t, 'x', 'soon').length).toBeGreaterThan(3)
     }

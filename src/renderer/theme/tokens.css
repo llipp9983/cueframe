@@ -110,6 +110,18 @@ body {
     opacity: 0.95;
   }
 }
+/* 파도 전환: 물결이 아래에서 밀려와 덮고(wv-in), 다시 아래로 빠진다(wv-out). 126%는 물거품·젖은 모래 띠까지 화면 밖으로 내려가는 값 */
+@keyframes cf-wv-in { from { transform: translateY(126%); } to { transform: translateY(0); } }
+@keyframes cf-wv-out { from { transform: translateY(0); } to { transform: translateY(126%); } }
+@keyframes cf-wv-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@keyframes cf-wv-drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+/* 눈보라 전환: 하얀 눈보라 덩어리가 왼쪽에서 와서 덮고(sn-in), 오른쪽으로 빠져나간다(sn-out). 눈송이는 계속 떨어진다(sn-fall) */
+@keyframes cf-sn-in { from { transform: translateX(-76.3%); } to { transform: translateX(0); } }
+@keyframes cf-sn-out { from { transform: translateX(0); } to { transform: translateX(76.3%); } }
+@keyframes cf-sn-fall { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+/* 도트 전환: 네모 블록이 톡 나타났다(pix-in) 사라진다(pix-out) */
+@keyframes cf-pix-in { from { transform: scale(0); opacity: 0; } 60% { opacity: 1; } to { transform: scale(1.04); opacity: 1; } }
+@keyframes cf-pix-out { from { transform: scale(1.04); opacity: 1; } to { transform: scale(0); opacity: 0; } }
 @keyframes cf-tile-in {
   from {
     opacity: 0;

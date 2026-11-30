@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Shell } from './Shell.jsx'
 import { useDialogs, showTemplatePreview } from './dialogStore.js'
 import { api } from '../api.js'
@@ -29,6 +29,12 @@ export default function TemplatesDialog({ d }) {
   const close = useDialogs((s) => s.close)
   const [dir, setDir] = useState(null)
   const [user, setUser] = useState({ dir: '', items: [] })
+  const chatSection = useRef(null)
+  const normal = TEMPLATES.filter((t) => !t.justChat)
+  const justChat = TEMPLATES.filter((t) => t.justChat)
+  useEffect(() => {
+    if (d.props?.focus === 'justchat') setTimeout(() => chatSection.current?.scrollIntoView({ block: 'start' }), 80)
+  }, [d.props?.focus])
   const refresh = useCallback(() => api.templates.listUser().then((u) => setUser(u ?? { dir: '', items: [] })), [])
   useEffect(() => {
     api.templatesDir().then((x) => setDir(x || ''))
@@ -42,8 +48,8 @@ export default function TemplatesDialog({ d }) {
   const parts = (t, tdir) => (
     <>
       <button className="ghost" style={small} title="이 템플릿의 채팅창 모양만 지금 장면의 채팅창에 입힙니다" onClick={run(() => applyTemplateChat(t, tdir))}>채팅창만</button>
-      <button className="ghost" style={small} title="이 템플릿의 장면 전환 효과만 적용합니다" onClick={run(() => applyTemplateTransition(t, tdir))}>전환만</button>
-      <button className="ghost" style={small} title="눈·꽃잎 같은 분위기 효과와 흐르는·반짝이는 그림 레이어를 지금 장면에 더합니다" onClick={run(() => applyTemplateMotion(t, tdir))}>움직임만</button>
+      {!t.justChat && <button className="ghost" style={small} title="이 템플릿의 장면 전환 효과만 적용합니다" onClick={run(() => applyTemplateTransition(t, tdir))}>전환만</button>}
+      {!t.justChat && <button className="ghost" style={small} title="눈·꽃잎 같은 분위기 효과와 흐르는·반짝이는 그림 레이어를 지금 장면에 더합니다" onClick={run(() => applyTemplateMotion(t, tdir))}>움직임만</button>}
     </>
   )
   // 카드를 누르면 바로 시작하지 않고, 큰 미리보기 창에서 보고 고른다
@@ -102,10 +108,22 @@ export default function TemplatesDialog({ d }) {
 
         <div className="section-title">기본 템플릿</div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
-          {TEMPLATES.map((t) => (
+          {normal.map((t) => (
             <Card key={t.id} t={t} thumb={dir ? mediaUrl(null, `${dir}/${t.id}/thumb.jpg`) : null} onStart={preview(t, undefined, dir ? mediaUrl(null, `${dir}/${t.id}/thumb.jpg`) : null)}>
               {parts(t)}
               <button className="ghost" style={small} title="이 템플릿을 파일(.cftemplate)로 저장합니다" onClick={() => exportTemplate(t, 'builtin')}>파일로 저장</button>
+            </Card>
+          ))}
+        </div>
+
+        <div ref={chatSection} className="section-title" style={{ marginTop: 18 }}>저챗 템플릿 (캐릭터가 앉아 이야기하는 방)</div>
+        <div className="muted" style={{ marginBottom: 10, lineHeight: 1.6 }}>
+          방 그림이 배경이고 오른쪽에 방 분위기에 맞춘 반투명 채팅창이 있습니다. 시작한 뒤 캐릭터 그림(PNG)을 [＋ 추가 ▸ 소품 추가…]로 소파나 의자 위에 올려 주세요. 장면은 "저스트 채팅"과 채팅창 없는 "채팅 없이" 두 개입니다.
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
+          {justChat.map((t) => (
+            <Card key={t.id} t={t} thumb={dir ? mediaUrl(null, `${dir}/${t.id}/thumb.jpg`) : null} onStart={preview(t, undefined, dir ? mediaUrl(null, `${dir}/${t.id}/thumb.jpg`) : null)}>
+              {parts(t)}
             </Card>
           ))}
         </div>

@@ -135,10 +135,10 @@ describe('project io', () => {
 })
 
 describe('chat', () => {
-  it('has 16 presets: 3 + 6 + 7', () => {
-    expect(BUILTIN_PRESETS).toHaveLength(16)
+  it('has 31 presets: 3 + 6 + 22', () => {
+    expect(BUILTIN_PRESETS).toHaveLength(31)
     const g = (n) => BUILTIN_PRESETS.filter((p) => p.group === n).length
-    expect([g('기본'), g('디자인'), g('템플릿')]).toEqual([3, 6, 7])
+    expect([g('기본'), g('디자인'), g('템플릿')]).toEqual([3, 6, 22])
   })
   it('clamps style', () => {
     const s = normalizeChatStyle({ title: 'x'.repeat(100), fontSize: 999, bgColor: 'red', shapes: Array(30).fill({ shape: 'heart' }) })
@@ -385,7 +385,8 @@ describe('chzzk emoticons', () => {
 })
 
 import { fontStack, safeFontName, DEFAULT_FONT_STACK, BUNDLED_FONTS } from '../src/core/fonts.js'
-import { defaultParticles, normalizeParticles, particleSpecs } from '../src/core/particles.js'
+import { defaultParticles, normalizeParticles, particleSpecs, PARTICLE_TYPES, PARTICLE_LABEL } from '../src/core/particles.js'
+import { SHAPE_PATHS } from '../src/core/shapes.js'
 import { makeParticles } from '../src/core/scene.js'
 describe('fonts', () => {
   it('builds a safe font stack', () => {
@@ -404,9 +405,20 @@ describe('fonts', () => {
 describe('particles and extra effects', () => {
   it('normalizes particle settings', () => {
     const p = normalizeParticles({ type: 'weird', count: 9999, size: 1, speed: 0, color: 'x' })
-    expect(p).toMatchObject({ type: 'snow', count: 150, size: 6, speed: 2 })
+    expect(p).toMatchObject({ type: 'snow', count: 150, size: 6, speed: 1 })
     expect(normalizeParticles({ type: 'bubble' }).direction).toBe('up')
     expect(defaultParticles('petal').color).toBe('#FFB7C9')
+  })
+  it('새 분위기 효과(눈송이·낙엽·색종이·불씨·빗방울)는 종류에 맞는 처음 값과 모양을 가진다', () => {
+    for (const t of ['snowflake', 'leaf', 'confetti', 'ember', 'rain']) {
+      expect(PARTICLE_TYPES).toContain(t)
+      expect(PARTICLE_LABEL[t]).toBeTruthy()
+      expect(SHAPE_PATHS[{ snowflake: 'snowflake', leaf: 'leaf', confetti: 'chip', ember: 'dot', rain: 'streak' }[t]]).toBeTruthy()
+      expect(normalizeParticles({ type: t }).type).toBe(t)
+    }
+    expect(defaultParticles('ember').direction).toBe('up')
+    expect(defaultParticles('rain').speed).toBeLessThan(3)
+    expect(defaultParticles('confetti').count).toBeGreaterThan(40)
   })
   it('makes the same arrangement for the same settings', () => {
     const p = defaultParticles('snow')
@@ -446,7 +458,7 @@ describe('templates', () => {
     }
   })
   it('builds two scenes: wait has title, countdown and chat; soon has no chat or countdown', () => {
-    for (const t of TEMPLATES) {
+    for (const t of TEMPLATES.filter((x) => !x.justChat)) {
       const p = buildTemplateProject(t, 'C:/res/templates', Date.parse('2026-01-01T00:00:00Z'))
       expect(p.scenes.map((s) => s.name)).toEqual(['대기 중', '곧 시작'])
       const [wait, soon] = p.scenes.map((s) => s.layers)
@@ -468,10 +480,26 @@ describe('templates', () => {
     }
   })
   it('keeps layers inside sensible bounds and animated', () => {
-    for (const t of TEMPLATES) {
+    for (const t of TEMPLATES.filter((x) => !x.justChat)) {
       const moving = t.wait.filter((x) => x.fx && (x.fx.scroll || x.fx.twinkle || x.fx.pulse || x.fx.float || x.fx.sway || x.fx.spin)).length + t.wait.filter((x) => x.kind === 'Particles').length
       expect(moving, `${t.id} 움직임 요소`).toBeGreaterThanOrEqual(3)
       for (const x of t.wait) if (x.kind === 'Prop') expect(x.w > 0 && x.h > 0, `${t.id} ${x.name}`).toBe(true)
+    }
+  })
+  it('저챗 템플릿 8종: 방 그림 + 오른쪽 채팅창, 그림은 그대로(비네트 없음), 둘째 장면은 채팅 없이', () => {
+    const jc = TEMPLATES.filter((x) => x.justChat)
+    expect(jc).toHaveLength(8)
+    for (const t of jc) {
+      expect(t.chat.x, t.id).toBeGreaterThanOrEqual(1200)
+      expect(t.chat.x + t.chat.width, t.id).toBeLessThanOrEqual(1920)
+      expect(t.chat.y + t.chat.height, t.id).toBeLessThanOrEqual(900) // 아래 책상·키보드는 비운다
+      expect(t.wait.map((x) => x.kind), t.id).toEqual(['Background', 'Chat'])
+      expect(t.wait.some((x) => x.file === 'vignette.png'), t.id).toBe(false)
+      const p = buildTemplateProject(t, 'C:/res/templates')
+      expect(p.scenes.map((x) => x.name), t.id).toEqual(['저스트 채팅', '채팅 없이'])
+      expect(p.scenes[0].layers.map((l) => l.kind), t.id).toEqual(['Background', 'Chat'])
+      expect(p.scenes[1].layers.map((l) => l.kind), t.id).toEqual(['Background'])
+      expect(fs.existsSync(`assets/templates/${t.id}/bg.jpg`), t.id).toBe(true)
     }
   })
   it('uses an existing chat preset and bundled font for every template', () => {

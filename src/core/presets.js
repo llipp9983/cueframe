@@ -1,4 +1,4 @@
-// 기본 채팅 프리셋 16종: 기본 3 + 디자인 6 + 템플릿 7. (순서 고정)
+// 기본 채팅 프리셋 31종: 기본 3 + 디자인 6 + 템플릿 22(겨울·크리스마스 5, 설날 2, 저챗 8 포함). (순서 고정)
 import { defaultChatStyle, normalizeChatStyle } from './chatStyle.js'
 
 const mk = (name, group, patch) => ({ name, group, style: normalizeChatStyle({ ...defaultChatStyle(), ...patch }) })
@@ -102,6 +102,80 @@ export const BUILTIN_PRESETS = [
     shadow: false, stitch: true, stitchColor: '#B66DFF', titleBg: '#B66DFF', titleColor: '#FFFFFF', footerBg: '#CBA6FF',
     footerColor: '#3A2A5C', pattern: 'dots', patternColor: '#B66DFF', patternOpacity: 0.1, profileCircle: true, streamerNickColor: '#6A1FD0', streamerBubbleColor: '#EAD9FF',
     shapes: [sh('sparkle', 'tl', 12, 8, 34, '#FFD93D'), sh('sparkle', 'tr', 12, 8, 34, '#FFFFFF'), sh('star', 'bl', 12, 8, 24, '#FF6F9C', -12), sh('star', 'br', 12, 8, 24, '#5CC8FF', 12)],
+  }),
+  // ── 겨울·크리스마스 5 (템플릿 그룹)
+  mk('크리스마스 선물', '템플릿', {
+    title: 'MERRY CHRISTMAS', footer: '메리 크리스마스!', bgColor: '#0F3D2A', bgColor2: '#1E6B46', bgOpacity: 0.96, borderColor: '#E0B84A', borderWidth: 4,
+    radius: 20, textColor: '#4A2418', nickColor: '#C42A32', bubbleColor: '#FFF6E0', bubbleColor2: '#FFE9C4', bubbleBorderColor: '#E0B84A',
+    shadow: false, stitch: true, stitchColor: '#F6EAD0', titleBg: '#C42A32', titleColor: '#FFF6E0', footerBg: '#C42A32', footerColor: '#FFF6E0',
+    pattern: 'dots', patternColor: '#FFFFFF', patternOpacity: 0.08, streamerNickColor: '#9A1C24', streamerBubbleColor: '#FFD9D0',
+    shapes: [sh('star', 'tl', 12, 8, 30, '#FFD24A', -10), sh('star', 'tr', 12, 8, 30, '#FFD24A', 10), sh('leaf', 'bl', 12, 8, 26, '#2F8A4C', -20), sh('leaf', 'br', 12, 8, 26, '#2F8A4C', 20)],
+  }),
+  mk('눈꽃 유리', '템플릿', {
+    title: 'WINTER CHAT', footer: '눈 오는 밤 따뜻한 대화', bgColor: '#E6F4FF', bgColor2: '#BCDDF6', bgOpacity: 0.74, borderColor: '#FFFFFF', borderWidth: 3, radius: 26,
+    textColor: '#1D3A5A', nickColor: '#2A7AB8', bubbleColor: '#FFFFFF', bubbleColor2: '#EAF6FF', bubbleOpacity: 0.86, bubbleBorderColor: '#CFE8FB',
+    shadow: false, glow: true, glowColor: '#BFE6FF', titleBg: '#7FC3EE', titleColor: '#FFFFFF', footerBg: '#9BD0F2', footerColor: '#1D3A5A',
+    pattern: 'dots', patternColor: '#FFFFFF', patternOpacity: 0.3, streamerNickColor: '#1B5E9A', streamerBubbleColor: '#D7ECFF',
+    shapes: [sh('sparkle', 'tl', 12, 8, 30, '#FFFFFF'), sh('sparkle', 'tr', 12, 8, 30, '#FFFFFF'), sh('sparkle', 'br', 12, 8, 24, '#FFFFFF')],
+  }),
+  mk('캔디 케인', '템플릿', {
+    title: 'CANDY CANE', footer: '달콤한 하루 되세요', bgColor: '#FFFAF8', bgColor2: '#FFE9E6', bgOpacity: 1, borderColor: '#D03A38', borderWidth: 5, radius: 22,
+    textColor: '#4A2220', nickColor: '#D03A38', bubbleColor: '#FFFFFF', bubbleColor2: '#FFF1EF', bubbleBorderColor: '#F2A0A0', shadow: false,
+    stitch: true, stitchColor: '#FFFFFF', pattern: 'stripes', patternColor: '#D03A38', patternOpacity: 0.1, titleBg: '#D03A38', titleColor: '#FFFFFF',
+    footerBg: '#2F8A4C', footerColor: '#FFFFFF', streamerNickColor: '#2F8A4C', streamerBubbleColor: '#DDF3E3',
+    shapes: [sh('heart', 'tl', 12, 8, 26, '#FFFFFF', -12), sh('heart', 'tr', 12, 8, 26, '#FFFFFF', 12), sh('ribbon', 'bl', 12, 6, 30, '#D03A38'), sh('ribbon', 'br', 12, 6, 30, '#2F8A4C')],
+  }),
+  mk('벽난로 불빛', '템플릿', {
+    title: 'FIRESIDE', footer: '따뜻한 이야기를 나눠요', bgColor: '#1C0F0A', bgColor2: '#3A1A10', bgOpacity: 0.95, borderColor: '#FF9A3A', borderWidth: 3, radius: 14,
+    textColor: '#FFE6C8', nickColor: '#FFB35A', bubbleColor: '#2A150E', bubbleColor2: '#3B1D12', bubbleBorderColor: '#6A3418', glow: true, glowColor: '#FF7A1A',
+    titleBg: '#4A2012', titleColor: '#FFB35A', footerBg: '#4A2012', footerColor: '#E8B27A', streamerNickColor: '#FFD27A', streamerBubbleColor: '#5A2A14',
+    shapes: [sh('sparkle', 'tl', 12, 8, 26, '#FF9A3A'), sh('sparkle', 'tr', 12, 8, 26, '#FFD27A')],
+  }),
+  mk('도트 창', '템플릿', {
+    title: 'PIXEL CHAT', footer: 'PRESS START', bgColor: '#EFE9FF', bgColor2: '#D9CCFF', bgOpacity: 1, borderColor: '#3A2B5E', borderWidth: 6, radius: 0,
+    textColor: '#2D2250', nickColor: '#6A4AD8', bubbleColor: '#FFFFFF', bubbleColor2: '#FFFFFF', bubbleBorderColor: '#3A2B5E', bubbleBorderWidth: 2, bubbleRadius: 0,
+    shadow: false, pattern: 'checks', patternColor: '#3A2B5E', patternOpacity: 0.07, titleBg: '#6A4AD8', titleColor: '#FFFFFF', footerBg: '#3A2B5E', footerColor: '#D9CCFF',
+    streamerNickColor: '#D8324A', streamerBubbleColor: '#FFE0E6',
+    shapes: [sh('star', 'tl', 12, 8, 22, '#FFD93D'), sh('star', 'tr', 12, 8, 22, '#FFD93D')],
+  }),
+  // ── 설날 2 (템플릿 그룹)
+  mk('설날 한지', '템플릿', {
+    title: '새해 복 많이 받으세요', footer: '복 많이 받으세요', bgColor: '#FFF6E2', bgColor2: '#F3E2BC', bgOpacity: 0.94, borderColor: '#D7283A', borderWidth: 5, radius: 14,
+    textColor: '#3A2418', nickColor: '#C21F32', bubbleColor: '#FFFFFF', bubbleColor2: '#FFF1D2', bubbleBorderColor: '#E3C98A', shadow: false,
+    stitch: true, stitchColor: '#2A63C4', pattern: 'grid', patternColor: '#B08A3A', patternOpacity: 0.08, titleBg: '#D7283A', titleColor: '#FFF6E0',
+    footerBg: '#2A63C4', footerColor: '#FFFFFF', streamerNickColor: '#1F4FA8', streamerBubbleColor: '#DCE8FF',
+    shapes: [sh('sparkle', 'tl', 12, 8, 26, '#F2C14E'), sh('sparkle', 'tr', 12, 8, 26, '#F2C14E'), sh('star', 'bl', 12, 6, 22, '#F2C14E'), sh('star', 'br', 12, 6, 22, '#F2C14E')],
+  }),
+  mk('설날 새벽', '템플릿', {
+    title: 'HAPPY NEW YEAR', footer: '새해 첫 방송', bgColor: '#1B1C4A', bgColor2: '#3A2C6E', bgOpacity: 0.88, borderColor: '#F2CF6A', borderWidth: 3, radius: 18,
+    textColor: '#FFF4DC', nickColor: '#FFD88A', bubbleColor: '#2A2A66', bubbleColor2: '#3C3478', bubbleBorderColor: '#7A6AC0', glow: true, glowColor: '#FFD88A',
+    titleBg: '#7A1E2A', titleColor: '#F2CF6A', footerBg: '#7A1E2A', footerColor: '#F2CF6A', streamerNickColor: '#FFE9A0', streamerBubbleColor: '#5A2A5A',
+    shapes: [sh('star', 'tl', 12, 8, 24, '#F2CF6A'), sh('star', 'tr', 12, 8, 24, '#F2CF6A'), sh('sparkle', 'bl', 12, 6, 22, '#FFE9A0'), sh('sparkle', 'br', 12, 6, 22, '#FFE9A0')],
+  }),
+  // ── 저챗 8 (저챗 템플릿에 들어가는 대화창 틀: 방 그림이 비치는 반투명 프레임)
+  mk('저챗 따뜻한 저녁', '템플릿', {
+    bgColor: '#2A130E', bgColor2: '#3C1E14', bgOpacity: 0.55, borderColor: '#D9A441', borderWidth: 7, radius: 22, textColor: '#FFEBD0', nickColor: '#FFC46B', bubbleColor: '#3A1D14', bubbleColor2: '#4A2618', bubbleOpacity: 0.88, bubbleBorderColor: '#8A5A30', shadow: false, glow: true, glowColor: '#FFB347', streamerNickColor: '#FFE08A', streamerBubbleColor: '#6A2A1E',
+  }),
+  mk('저챗 눈 내린 블루', '템플릿', {
+    bgColor: '#FFFFFF', bgColor2: '#E3F0FB', bgOpacity: 0.55, borderColor: '#C4DDF3', borderWidth: 8, radius: 26, textColor: '#27476B', nickColor: '#4A86C8', bubbleColor: '#FFFFFF', bubbleColor2: '#F2F8FE', bubbleOpacity: 0.9, bubbleBorderColor: '#D3E6F7', shadow: false, glow: true, glowColor: '#FFFFFF', streamerNickColor: '#1F5FA8', streamerBubbleColor: '#DCEBFA',
+  }),
+  mk('저챗 스카이 블루', '템플릿', {
+    bgColor: '#EAF4FF', bgColor2: '#D6E9FF', bgOpacity: 0.6, borderColor: '#9CC4F0', borderWidth: 9, radius: 30, textColor: '#24406E', nickColor: '#3A78D6', bubbleColor: '#FFFFFF', bubbleColor2: '#F4F9FF', bubbleOpacity: 0.9, bubbleBorderColor: '#CFE0FA', shadow: false, glow: true, glowColor: '#FFFFFF', streamerNickColor: '#1B4FA8', streamerBubbleColor: '#D9E8FF',
+  }),
+  mk('저챗 버건디 황혼', '템플릿', {
+    bgColor: '#26090F', bgColor2: '#3A1019', bgOpacity: 0.6, borderColor: '#C0405A', borderWidth: 7, radius: 18, textColor: '#FFE8EA', nickColor: '#FF8AA0', bubbleColor: '#3A1620', bubbleColor2: '#4A1C28', bubbleOpacity: 0.88, bubbleBorderColor: '#7A2C3C', shadow: false, glow: true, glowColor: '#FF4A6A', streamerNickColor: '#FFC1CD', streamerBubbleColor: '#5A2030',
+  }),
+  mk('저챗 크림 세이지', '템플릿', {
+    bgColor: '#FBF5E6', bgColor2: '#F1EAD2', bgOpacity: 0.66, borderColor: '#A9BF9A', borderWidth: 8, radius: 26, textColor: '#45463A', nickColor: '#6B8C55', bubbleColor: '#FFFDF4', bubbleColor2: '#F7F2E0', bubbleOpacity: 0.92, bubbleBorderColor: '#D9D6B8', shadow: false, streamerNickColor: '#4F7340', streamerBubbleColor: '#E3EEDC',
+  }),
+  mk('저챗 바이올렛 나이트', '템플릿', {
+    bgColor: '#190F30', bgColor2: '#2A1A4C', bgOpacity: 0.62, borderColor: '#A98CF0', borderWidth: 7, radius: 22, textColor: '#F0E8FF', nickColor: '#C9A6FF', bubbleColor: '#2A1E4E', bubbleColor2: '#382A66', bubbleOpacity: 0.88, bubbleBorderColor: '#6A56B0', shadow: false, glow: true, glowColor: '#9A7CFF', streamerNickColor: '#E6D6FF', streamerBubbleColor: '#4A2E7A',
+  }),
+  mk('저챗 한옥 아침', '템플릿', {
+    bgColor: '#FFFAF0', bgColor2: '#F6EBD6', bgOpacity: 0.7, borderColor: '#C9A779', borderWidth: 8, radius: 12, textColor: '#4A3424', nickColor: '#B0463A', bubbleColor: '#FFFFFF', bubbleColor2: '#FFF6E4', bubbleOpacity: 0.92, bubbleBorderColor: '#E0CFAE', shadow: false, stitch: true, stitchColor: '#C9A779', streamerNickColor: '#8F2A22', streamerBubbleColor: '#F6DAD2',
+  }),
+  mk('저챗 한옥 저녁', '템플릿', {
+    bgColor: '#2A1A14', bgColor2: '#3A241A', bgOpacity: 0.64, borderColor: '#D9A441', borderWidth: 7, radius: 12, textColor: '#FFE9C8', nickColor: '#FFB347', bubbleColor: '#3A2418', bubbleColor2: '#4A2E1E', bubbleOpacity: 0.88, bubbleBorderColor: '#7A5430', shadow: false, glow: true, glowColor: '#FFB347', stitch: true, stitchColor: '#D9A441', streamerNickColor: '#FFD98A', streamerBubbleColor: '#5A3020',
   }),
 ]
 

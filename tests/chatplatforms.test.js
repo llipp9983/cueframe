@@ -262,7 +262,7 @@ describe('전환 효과 1.7.2: 천천히·새 효과', () => {
       expect(normalizeOutput({ transition: id }).transition).toBe(id)
     }
     // 눈으로 따라갈 수 있게 컷·사진을 뺀 모든 효과는 1초 이상
-    for (const t of TRANSITIONS.filter((x) => x.id !== 'cut' && x.id !== 'photo')) expect(t.ms).toBeGreaterThanOrEqual(1000)
+    for (const t of TRANSITIONS.filter((x) => x.id !== 'cut' && !['photo', 'wave', 'snowstorm', 'pixel'].includes(x.id))) expect(t.ms).toBeGreaterThanOrEqual(1000)
     expect(transitionMs('cut')).toBe(0)
   })
   it('겹쳐 바뀔 때 화면이 어두워지지 않는다(이전 장면은 끝까지 불투명)', () => {

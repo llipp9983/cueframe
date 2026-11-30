@@ -28,6 +28,11 @@ import starryNight from './templates/starry-night.js'
 import neonCity from './templates/neon-city.js'
 import sakuraCafe from './templates/sakura-cafe.js'
 import sunsetBeach from './templates/sunset-beach.js'
+import christmasAurora from './templates/christmas-aurora.js'
+import christmasGift from './templates/christmas-gift.js'
+import justChat from './templates/justchat.js'
+import seollalHanji from './templates/seollal-hanji.js'
+import seollalSunrise from './templates/seollal-sunrise.js'
 
 /**
  * 모든 템플릿에 공통으로 비네트(가장자리를 은은하게 어둡게)를 깐다. 글자·채팅창 바로 아래, 그림 위에 놓인다.
@@ -45,7 +50,8 @@ export function withVignette(t) {
   return { ...t, wait: put(t.wait), ...(Array.isArray(t.soon) ? { soon: put(t.soon) } : {}) }
 }
 
-export const TEMPLATES = [skyOnline, gamingRoom, winterPixel, lofiWindow, starryNight, neonCity, sakuraCafe, sunsetBeach].map(withVignette)
+export const TEMPLATES = [seollalHanji, seollalSunrise, christmasAurora, christmasGift, skyOnline, gamingRoom, winterPixel, lofiWindow, starryNight, neonCity, sakuraCafe, sunsetBeach, ...justChat,
+].map(withVignette)
 
 const presetStyle = (name) => (BUILTIN_PRESETS.find((p) => p.name === name) ?? BUILTIN_PRESETS[0]).style
 
@@ -108,10 +114,10 @@ export const templateLayers = (t, dir, which) => (which === 'soon' ? soonSpecs(t
 /** 템플릿 → 프로젝트(장면 2개: 대기, 곧 시작). dir = 템플릿 그림이 있는 폴더 */
 export function buildTemplateProject(t, dir, now = Date.now()) {
   const base = emptyProject(t.name)
-  const wait = newScene('대기 중', templateLayers(t, dir, 'wait'))
+  const wait = newScene(t.sceneNames?.[0] ?? '대기 중', templateLayers(t, dir, 'wait'))
   // 카운트다운은 처음엔 10분 뒤로 맞춰 둔다
   for (const l of wait.layers) if (l.kind === 'Text' && l.text.mode === 'countdown') l.text = { ...l.text, targetAt: new Date(now + 10 * 60 * 1000).toISOString() }
-  const soon = newScene('곧 시작', templateLayers(t, dir, 'soon'))
+  const soon = newScene(t.sceneNames?.[1] ?? '곧 시작', templateLayers(t, dir, 'soon'))
   const transitionImages = (t.transitionImages ?? []).map((f) => `${dir}/${t.id}/${f}`)
   return { ...base, output: { ...base.output, transition: t.transition ?? 'fade', transitionImages }, scenes: [wait, soon], activeSceneId: wait.id, layers: wait.layers }
 }

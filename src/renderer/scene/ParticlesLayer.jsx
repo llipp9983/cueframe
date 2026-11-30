@@ -2,8 +2,8 @@ import { memo, useMemo } from 'react'
 import { particleSpecs } from '../../core/particles.js'
 import { SHAPE_PATHS } from '../../core/shapes.js'
 
-const SHAPE_OF = { snow: 'dot', petal: 'petal', star: 'star', heart: 'heart', sparkle: 'sparkle' }
-const SPINS = new Set(['petal', 'star', 'sparkle'])
+const SHAPE_OF = { snow: 'dot', snowflake: 'snowflake', petal: 'petal', leaf: 'leaf', star: 'star', heart: 'heart', sparkle: 'sparkle', confetti: 'chip', ember: 'dot', rain: 'streak' }
+const SPINS = new Set(['petal', 'star', 'sparkle', 'snowflake', 'leaf', 'confetti'])
 
 function Shape({ type, color }) {
   if (type === 'bubble') {
@@ -44,7 +44,10 @@ function ParticlesLayer({ style: p, height, seed = 1 }) {
         >
           <div style={{ width: '100%', height: '100%', '--sx': `${s.swayAmp * s.swaySign}px`, animation: `cf-drift ${s.swayDur.toFixed(2)}s ease-in-out ${(-s.swayDur * 0.5).toFixed(2)}s infinite alternate`, willChange: 'transform' }}>
             <div style={{ width: '100%', height: '100%', animation: SPINS.has(p.type) ? `cf-tumble ${s.spinDur.toFixed(2)}s linear infinite` : undefined }}>
-              <Shape type={p.type} color={p.color} />
+              {/* 색종이는 색을 돌려 알록달록하게, 불씨는 빛이 번지게 한다 */}
+              <div style={{ width: '100%', height: '100%', filter: p.type === 'confetti' ? `hue-rotate(${(i * 47) % 360}deg)` : p.type === 'ember' ? `drop-shadow(0 0 ${Math.max(3, s.size * 0.5)}px ${p.color})` : undefined }}>
+                <Shape type={p.type} color={p.color} />
+              </div>
             </div>
           </div>
         </div>

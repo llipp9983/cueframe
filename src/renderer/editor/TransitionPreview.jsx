@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { transitionFrames, transitionMs, transitionEase, PHOTO, PHOTO_IN_MS, PHOTO_MS } from '../../core/transitions.js'
-import PhotoTiles from '../scene/PhotoTiles.jsx'
+import { transitionFrames, transitionMs, transitionEase, OVERLAY_TRANSITIONS } from '../../core/transitions.js'
+import { renderOverlay } from '../scene/overlays.jsx'
 
 const SCENES = [
   { label: 'A', bg: 'linear-gradient(135deg,#1f4fd8,#7fb2ff)' },
@@ -26,16 +26,17 @@ export default function TransitionPreview({ id, images = [], projectDir = null, 
     setSt({ from: 0, to: 0, fading: false, rest: true })
     const loop = () => {
       const nxt = 1 - cur
-      if (id === 'photo') {
+      const ov = OVERLAY_TRANSITIONS[id]
+      if (ov) {
         setSt({ from: cur, to: cur, fading: false, rest: true })
         setPhoto('in')
         T(() => {
           cur = nxt // 사진이 화면을 덮었을 때 장면을 바꾼다
           setSt({ from: cur, to: cur, fading: false, rest: true })
           setPhoto('out')
-        }, PHOTO_IN_MS + PHOTO.hold / 2)
-        T(() => setPhoto(null), PHOTO_MS + 80)
-        T(loop, PHOTO_MS + 900)
+        }, ov.inMs + ov.hold / 2)
+        T(() => setPhoto(null), ov.totalMs + 80)
+        T(loop, ov.totalMs + 900)
       } else if (id === 'cut') {
         cur = nxt
         setSt({ from: cur, to: cur, fading: false, rest: true })
@@ -71,7 +72,7 @@ export default function TransitionPreview({ id, images = [], projectDir = null, 
           <div style={{ ...WRAP, ...(st.fading ? fr.nextTo : fr.nextFrom), transition: mv }}><Scene i={st.to} size={height} /></div>
         </>
       )}
-      {photo && <PhotoTiles key={photo} phase={photo} images={images} projectDir={projectDir} />}
+      {photo && renderOverlay(id, photo, { images, projectDir })}
     </div>
   )
 }

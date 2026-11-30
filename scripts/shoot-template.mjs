@@ -21,7 +21,8 @@ if (!id || !outDir) {
   process.exit(1)
 }
 fs.mkdirSync(outDir, { recursive: true })
-const def = (await import(pathToFileURL(path.join(root, 'src/core/templates', id + '.js')).href)).default
+const def = (await import(pathToFileURL(path.join(root, 'src/core/templates.js')).href)).TEMPLATES.find((t) => t.id === id)
+if (!def) throw new Error(`템플릿 '${id}' 를 찾지 못했습니다(src/core/templates.js 의 TEMPLATES 확인)`)
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cueframe-shoot-'))
 // 화면 코드는 이 실행 전용 폴더에 따로 빌드한다(다른 작업과 겹치지 않게)
 const dist = path.join(dataDir, 'dist')

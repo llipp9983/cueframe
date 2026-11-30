@@ -39,7 +39,8 @@ export const showText = (props) => open('text', props)
 export const showConnect = (props = {}) => open('connect', props)
 export const showGuide = () => open('guide', { kind: 'chzzk' })
 export const showStartGuide = () => open('guide', { kind: 'start' })
-export const showTemplates = () => open('templates', {})
+/** props.focus === 'justchat' 이면 저챗 템플릿 구역으로 바로 내려가 보여 준다 */
+export const showTemplates = (props = {}) => open('templates', props)
 /** 처음 켰을 때 보여 주는 시작 화면(템플릿으로 시작 / 빈 화면 / 최근 프로젝트) */
 export const showStart = () => open('start', {})
 /** 템플릿 하나를 크게 미리 보고 고른다. 결과: 'start' | 'chat' | 'transition' | 'motion' | null */

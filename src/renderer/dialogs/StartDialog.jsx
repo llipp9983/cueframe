@@ -11,7 +11,7 @@ export default function StartDialog({ d }) {
   const close = useDialogs((s) => s.close)
   const recent = useStore((s) => s.recent)
   return (
-    <Shell id={d.id} title="무엇부터 할까요?" width={640} cancelValue={false}
+    <Shell id={d.id} title="무엇부터 할까요?" width={820} cancelValue={false}
       foot={<><button className="ghost" onClick={() => { showStartGuide() }}>사용 안내 보기</button><span style={{ flex: 1 }} /><button onClick={() => close(d.id, false)}>닫기</button></>}>
       <div className="body" style={{ whiteSpace: 'normal' }}>
         <div style={{ display: 'flex', gap: 12 }}>
@@ -25,6 +25,15 @@ export default function StartDialog({ d }) {
           >
             <strong style={{ fontSize: 16 }}>템플릿으로 시작 (추천)</strong>
             <span>배경, 소품, 문구, 채팅창이 이미 꾸며진 대기 화면을 골라서 바로 시작합니다. 고르기 전에 큰 예시를 볼 수 있습니다.</span>
+          </button>
+          <button
+            style={big}
+            onClick={async () => {
+              if (await showTemplates({ focus: 'justchat' })) close(d.id, true)
+            }}
+          >
+            <strong style={{ fontSize: 16 }}>저챗 화면으로 시작</strong>
+            <span>캐릭터가 앉아 이야기하는 방 배경과 오른쪽 채팅창이 있는 저스트 채팅 화면(8종).</span>
           </button>
           <button style={big} onClick={() => close(d.id, true)}>
             <strong style={{ fontSize: 16 }}>빈 화면으로 시작</strong>

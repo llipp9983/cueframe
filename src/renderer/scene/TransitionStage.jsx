@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { transitionFrames, transitionMs, transitionEase, PHOTO, PHOTO_IN_MS, PHOTO_MS } from '../../core/transitions.js'
-import PhotoTiles from './PhotoTiles.jsx'
+import { transitionFrames, transitionMs, transitionEase, OVERLAY_TRANSITIONS } from '../../core/transitions.js'
+import { renderOverlay } from './overlays.jsx'
 
 const WRAP = { position: 'absolute', inset: 0, overflow: 'hidden', willChange: 'transform, opacity' }
 
@@ -13,7 +13,7 @@ const WRAP = { position: 'absolute', inset: 0, overflow: 'hidden', willChange: '
 export default function TransitionStage({ sceneKey, layers, transition = 'fade', transitionImages = [], projectDir, renderPrev, children }) {
   const [prev, setPrev] = useState(null)
   const [fading, setFading] = useState(false)
-  const [photo, setPhoto] = useState(null) // null | 'in' | 'out'
+  const [photo, setPhoto] = useState(null) // 덮개 전환(사진·파도)의 단계: null | 'in' | 'out'
   const timers = useRef([])
   const lastKey = useRef(null)
   const lastLayers = useRef([])
@@ -25,14 +25,15 @@ export default function TransitionStage({ sceneKey, layers, transition = 'fade',
       timers.current = []
       setPrev({ layers: lastLayers.current, projectDir })
       setFading(false)
-      if (transition === 'photo') {
+      const ov = OVERLAY_TRANSITIONS[transition]
+      if (ov) {
         setPhoto('in')
         timers.current.push(
           setTimeout(() => {
-            setPrev(null) // 사진 칸이 화면을 다 덮었을 때 장면을 바꾼다
+            setPrev(null) // 사진·파도가 화면을 다 덮었을 때 장면을 바꾼다
             setPhoto('out')
-          }, PHOTO_IN_MS + PHOTO.hold / 2),
-          setTimeout(() => setPhoto(null), PHOTO_MS + 80),
+          }, ov.inMs + ov.hold / 2),
+          setTimeout(() => setPhoto(null), ov.totalMs + 80),
         )
       } else {
         requestAnimationFrame(() => requestAnimationFrame(() => setFading(true)))
@@ -55,7 +56,7 @@ export default function TransitionStage({ sceneKey, layers, transition = 'fade',
         <div style={{ ...WRAP, ...(fading ? fr.prevTo : fr.prevFrom), transition: mv, pointerEvents: 'none' }}>{renderPrev(prev.layers, prev.projectDir)}</div>
       )}
       <div style={prev ? { ...WRAP, ...(fading ? fr.nextTo : fr.nextFrom), transition: mv } : { position: 'absolute', inset: 0 }}>{children}</div>
-      {photo && <PhotoTiles key={photo} phase={photo} images={transitionImages} projectDir={projectDir} />}
+      {photo && renderOverlay(transition, photo, { images: transitionImages, projectDir })}
     </>
   )
 }

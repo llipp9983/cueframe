@@ -35,8 +35,8 @@ export default function TemplatePreviewDialog({ d }) {
         <>
           <button onClick={pick(null)}>뒤로</button>
           <button className="ghost" onClick={pick('chat')} title="이 템플릿의 채팅창 모양만 지금 장면의 채팅창에 입힙니다">채팅창만</button>
-          <button className="ghost" onClick={pick('transition')} title="이 템플릿의 장면 전환 효과만 적용합니다">전환만</button>
-          <button className="ghost" onClick={pick('motion')} title="분위기 효과와 움직이는 그림만 지금 장면에 더합니다">움직임만</button>
+          {!t.justChat && <button className="ghost" onClick={pick('transition')} title="이 템플릿의 장면 전환 효과만 적용합니다">전환만</button>}
+          {!t.justChat && <button className="ghost" onClick={pick('motion')} title="분위기 효과와 움직이는 그림만 지금 장면에 더합니다">움직임만</button>}
           <button className="accent" onClick={pick('start')} title="이 템플릿으로 새 프로젝트를 시작합니다">이 템플릿으로 시작</button>
         </>
       }>
@@ -47,10 +47,11 @@ export default function TemplatePreviewDialog({ d }) {
           </div>
           <div style={{ marginTop: 10, lineHeight: 1.6 }}>{t.description}</div>
           <div className="muted" style={{ marginTop: 10, lineHeight: 1.8 }}>
-            <div>장면 2개: <b style={{ color: 'var(--text)' }}>대기 중</b> · <b style={{ color: 'var(--text)' }}>곧 시작</b></div>
-            <div>대기 중: {count(t.wait)}</div>
-            <div>곧 시작: {count(soon)}</div>
+            <div>장면 2개: <b style={{ color: 'var(--text)' }}>{t.sceneNames?.[0] ?? '대기 중'}</b> · <b style={{ color: 'var(--text)' }}>{t.sceneNames?.[1] ?? '곧 시작'}</b></div>
+            <div>{t.sceneNames?.[0] ?? '대기 중'}: {count(t.wait)}</div>
+            <div>{t.sceneNames?.[1] ?? '곧 시작'}: {count(soon)}</div>
             <div>장면 전환: {tr?.label ?? t.transition}</div>
+            {t.justChat && <div style={{ marginTop: 6 }}>캐릭터 그림(PNG)은 시작한 뒤 [＋ 추가 ▸ 소품 추가…]로 소파·의자 위에 올리세요.</div>}
           </div>
         </div>
         <div style={{ width: 250, flex: '0 0 250px' }}>
