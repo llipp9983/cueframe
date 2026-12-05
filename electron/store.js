@@ -70,6 +70,7 @@ export function getSettings() {
     sceneHotkeys: r.sceneHotkeys === true, // Ctrl+Alt+1~9 로 다른 프로그램을 쓰는 중에도 방송 장면 바꾸기
     outputBounds: cleanOutputBounds(r.outputBounds), // 출력 창을 마지막으로 닫았을 때의 자리와 크기(메인 프로세스만 정함)
     saveDonations: r.saveDonations !== false, // 후원 기록을 파일에 저장해 다음 실행 때도 보여 줌
+    lastSeenVersion: typeof r.lastSeenVersion === 'string' ? r.lastSeenVersion.slice(0, 20) : null, // '새로워진 점'을 마지막으로 본 버전(메인 프로세스만 정함)
   }
 }
 // 화면(렌더러)에서 바꿀 수 있는 설정 항목. 나머지(마지막 프로젝트, 연결 대상 등)는 메인 프로세스만 정한다.

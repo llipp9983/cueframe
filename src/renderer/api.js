@@ -6,6 +6,8 @@ const stub = {
   isElectron: false,
   pathForFile: () => '',
   appInfo: async () => ({ version: '1.0.0', platform: 'browser', electron: '-', chrome: '-', logs: '-' }),
+  whatsNew: async () => null,
+  whatsNewSeen: noop,
   closeNow: noop,
   openExternal: noop,
   templatesDir: async () => '',

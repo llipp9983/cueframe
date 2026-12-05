@@ -17,6 +17,8 @@ contextBridge.exposeInMainWorld('api', {
     }
   },
   appInfo: invoke('app:info'),
+  whatsNew: invoke('app:whatsNew'),
+  whatsNewSeen: invoke('app:whatsNewSeen'),
   closeNow: invoke('app:closeNow'),
   openExternal: invoke('app:openExternal'),
   listFonts: invoke('fonts:list'),

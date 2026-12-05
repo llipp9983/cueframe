@@ -43,6 +43,8 @@ export const showStartGuide = () => open('guide', { kind: 'start' })
 export const showTemplates = (props = {}) => open('templates', props)
 /** 처음 켰을 때 보여 주는 시작 화면(템플릿으로 시작 / 빈 화면 / 최근 프로젝트) */
 export const showStart = () => open('start', {})
+/** 업데이트로 새로워진 점. notes: [{version, items}] */
+export const showWhatsNew = (notes) => open('whatsNew', { notes })
 /** 템플릿 하나를 크게 미리 보고 고른다. 결과: 'start' | 'chat' | 'transition' | 'motion' | null */
 export const showTemplatePreview = (props) => open('templatePreview', props)
 /** 채팅창 프리셋을 예시로 보고 고른다. 결과: 'b:3' | 'u:이름' | null */

@@ -21,6 +21,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const DEV = process.env.NODE_ENV === 'development'
 const ICON = path.join(__dirname, '..', 'build', 'icon.png')
 // 시험용: 포장되지 않은 개발 실행에서 CUEFRAME_TEST=1 과 CUEFRAME_DATA_DIR 가 있으면 내 설정·자동 저장을 건드리지 않고 그 폴더를 쓴다
+let existingUser = false // 이번 실행 전에도 이 PC에서 켠 적이 있는지
 const TEST_DATA = !app.isPackaged && process.env.CUEFRAME_TEST === '1' ? process.env.CUEFRAME_DATA_DIR : ''
 const ROAMING = TEST_DATA ? path.join(TEST_DATA, 'roaming') : path.join(app.getPath('appData'), 'StandbyScreen')
 const LOCAL = TEST_DATA ? path.join(TEST_DATA, 'local') : path.join(process.env.LOCALAPPDATA || app.getPath('appData'), 'StandbyScreen')
@@ -358,6 +359,8 @@ function registerIpc() {
     }
   })
 
+  h('app:whatsNew', () => ({ current: app.getVersion(), lastSeen: store.getSettings().lastSeenVersion, existingUser }))
+  h('app:whatsNewSeen', () => void store.setSettings({ lastSeenVersion: app.getVersion() }))
   h('app:info', () => ({ version: app.getVersion(), platform: process.platform, electron: process.versions.electron, chrome: process.versions.chrome, logs: logDir() }))
   // 알려진 치지직 주소만 기본 브라우저로 연다(화면에서 임의의 주소를 열지 못하게)
   h('app:openExternal', (url) => {
@@ -698,6 +701,8 @@ app.whenReady().then(() => {
   }
   deny(session.defaultSession)
   deny(session.fromPartition('widget'))
+  // 로그 폴더는 켤 때마다 만들어지므로, 만들기 전에 있었다면 전에 써 본 사람이다
+  existingUser = fs.existsSync(path.join(ROAMING, 'logs'))
   store.initPaths(ROAMING, LOCAL)
   initLog(path.join(ROAMING, 'logs'))
   info(`CUEFRAME ${app.getVersion()} 시작`)
@@ -733,6 +738,8 @@ app.whenReady().then(() => {
   ytweb.init(fromChat)
   soop.init(fromChat)
   updater.init((ch, data) => send(editor, ch, data), { beforeInstall: () => { forceClose = true } })
+  // 처음 설치한 사람에게는 '새로워진 점'을 띄우지 않는다
+  if (!existingUser && !store.getSettings().lastSeenVersion) store.setSettings({ lastSeenVersion: app.getVersion() })
   registerIpc()
   createEditor()
   applySceneHotkeys(store.getSettings().sceneHotkeys)

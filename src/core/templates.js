@@ -111,13 +111,18 @@ function layerFromSpec(t, dir, s) {
 
 export const templateLayers = (t, dir, which) => (which === 'soon' ? soonSpecs(t) : t.wait).map((s) => layerFromSpec(t, dir, s))
 
+/** 템플릿의 화면 하나(which: 'wait' 대기 | 'soon' 곧 시작)를 레이어 목록으로. 카운트다운은 10분 뒤로 맞춰 둔다. */
+export function templateSceneLayers(t, dir, which = 'wait', now = Date.now()) {
+  const layers = templateLayers(t, dir, which)
+  for (const l of layers) if (l.kind === 'Text' && l.text.mode === 'countdown') l.text = { ...l.text, targetAt: new Date(now + 10 * 60 * 1000).toISOString() }
+  return layers
+}
+
 /** 템플릿 → 프로젝트(장면 2개: 대기, 곧 시작). dir = 템플릿 그림이 있는 폴더 */
 export function buildTemplateProject(t, dir, now = Date.now()) {
   const base = emptyProject(t.name)
-  const wait = newScene(t.sceneNames?.[0] ?? '대기 중', templateLayers(t, dir, 'wait'))
-  // 카운트다운은 처음엔 10분 뒤로 맞춰 둔다
-  for (const l of wait.layers) if (l.kind === 'Text' && l.text.mode === 'countdown') l.text = { ...l.text, targetAt: new Date(now + 10 * 60 * 1000).toISOString() }
-  const soon = newScene(t.sceneNames?.[1] ?? '곧 시작', templateLayers(t, dir, 'soon'))
+  const wait = newScene(t.sceneNames?.[0] ?? '대기 중', templateSceneLayers(t, dir, 'wait', now))
+  const soon = newScene(t.sceneNames?.[1] ?? '곧 시작', templateSceneLayers(t, dir, 'soon', now))
   const transitionImages = (t.transitionImages ?? []).map((f) => `${dir}/${t.id}/${f}`)
   return { ...base, output: { ...base.output, transition: t.transition ?? 'fade', transitionImages }, scenes: [wait, soon], activeSceneId: wait.id, layers: wait.layers }
 }

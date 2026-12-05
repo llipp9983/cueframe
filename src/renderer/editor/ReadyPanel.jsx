@@ -22,7 +22,7 @@ function Row({ ok, title, state, action, onAction, hint }) {
 }
 
 const QUICK = [
-  ['템플릿 고르기', showTemplates],
+  ['템플릿 고르기', () => showTemplates({ mode: 'scene' })],
   ['배경 설정', addBackground],
   ['소품 추가', addProps],
   ['문구 넣기', () => addText('text')],

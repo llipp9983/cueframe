@@ -51,6 +51,27 @@ function TextDialog({ d }) {
   )
 }
 
+function WhatsNewDialog({ d }) {
+  const close = useDialogs((s) => s.close)
+  const ref = useRef(null)
+  useEffect(() => void ref.current?.focus(), [])
+  return (
+    <Shell id={d.id} title="CUEFRAME 업데이트 내용" width={560} cancelValue={true}
+      foot={<button ref={ref} className="accent" onClick={() => close(d.id, true)}>확인</button>}>
+      <div className="body" style={{ whiteSpace: 'normal', maxHeight: 400, userSelect: 'text' }}>
+        {d.props.notes.map((n) => (
+          <section key={n.version} style={{ marginBottom: 14 }}>
+            <div style={{ fontWeight: 600, fontSize: 15, color: 'var(--accent)', marginBottom: 6 }}>{n.version} 에서 새로워진 점</div>
+            <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
+              {n.items.map((x) => <li key={x} style={{ marginBottom: 4 }}>{x}</li>)}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </Shell>
+  )
+}
+
 function GuideDialog({ d }) {
   const close = useDialogs((s) => s.close)
   const kind = d.props.kind ?? 'chzzk'
@@ -105,6 +126,7 @@ export default function Dialogs() {
       case 'prompt': return <PromptDialog key={d.id} d={d} />
       case 'text': return <TextDialog key={d.id} d={d} />
       case 'guide': return <GuideDialog key={d.id} d={d} />
+      case 'whatsNew': return <WhatsNewDialog key={d.id} d={d} />
       case 'connect': return <ConnectDialog key={d.id} d={d} />
       case 'templates': return <TemplatesDialog key={d.id} d={d} />
       case 'start': return <StartDialog key={d.id} d={d} />

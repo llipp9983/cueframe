@@ -14,7 +14,8 @@ import { mediaUrl, loadImageInfo, loadVideoInfo } from '../scene/media.js'
 import { isVideoPath } from '../../core/layer.js'
 import * as actions from './actions.js'
 import SceneBar from './SceneBar.jsx'
-import { showConnect, showStart } from '../dialogs/dialogStore.js'
+import { showConnect, showStart, showWhatsNew } from '../dialogs/dialogStore.js'
+import { notesToShow } from '../../core/releaseNotes.js'
 import { newProject, openProject, saveProject, confirmDiscard, offerRecovery, writeAutosaveIfDirty, clearAutosave, startRename, deleteSelected, nudgeSelected, duplicateSelected, flipSelected, alignSelected, selectAll, setOpacitySelected, refreshRecent, loadUserPresets } from './actions.js'
 
 if (import.meta.env.DEV) window.__actions = actions // 개발 중 점검용
@@ -65,6 +66,13 @@ export default function EditorApp() {
           s.loadProject(res)
           s.set({ notice: [...(res.warnings ?? []), res.recovered ? '프로젝트 파일이 손상되어 백업(.bak)에서 복구했습니다.' : ''].filter(Boolean).join(' ') })
         }
+      }
+      // 업데이트한 뒤 처음 켠 것이면 무엇이 새로워졌는지 먼저 알려 준다. 닫아야 '봤음'으로 남는다.
+      const wn = await api.whatsNew()
+      if (wn) {
+        const notes = notesToShow(wn)
+        if (notes.length) await showWhatsNew(notes)
+        await api.whatsNewSeen()
       }
       // 열어 둔 프로젝트가 없으면(처음 쓰거나 새로 시작) 시작 화면에서 템플릿을 고르게 한다. 이때는 채팅 연결 창으로 막지 않는다.
       // 이어서 작업하는 경우에만 예전처럼 채팅 연결(로그인) 창을 먼저 보여 준다. 채팅 없이 쓰려면 [로그인하지 않음]

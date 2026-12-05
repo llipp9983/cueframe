@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store.js'
 import { api } from '../api.js'
 import { newProject, openProject, saveProject, showObsGuide, showShortcuts, showAbout, duplicateSelected, selectAll, flipSelected, deleteSelected } from './actions.js'
-import { inform, askYesNo, showTemplates, showStartGuide } from '../dialogs/dialogStore.js'
+import { inform, askYesNo, showTemplates, showStartGuide, showWhatsNew } from '../dialogs/dialogStore.js'
+import { RELEASE_NOTES } from '../../core/releaseNotes.js'
 import { fileNameOf } from '../../core/layer.js'
 
 function Menu({ label, mnemonic, items, open, setOpen, id }) {
@@ -68,7 +69,8 @@ export default function MenuBar() {
       <img src="./logo.webp" alt="CUEFRAME" style={{ height: 20, marginRight: 8, borderRadius: 3 }} />
       <Menu id="file" open={open} setOpen={setOpen} label="파일" mnemonic="F" items={[
         { label: '새 프로젝트', kbd: 'Ctrl+N', run: newProject },
-        { label: '템플릿으로 새 프로젝트...', run: showTemplates },
+        { label: '템플릿으로 새 프로젝트...', run: () => showTemplates() },
+        { label: '지금 장면에 템플릿 넣기...', run: () => showTemplates({ mode: 'scene' }) },
         { label: '열기...', kbd: 'Ctrl+O', run: () => openProject() },
         { label: '저장', kbd: 'Ctrl+S', run: () => saveProject(false) },
         { label: '다른 이름으로 저장...', kbd: 'Ctrl+Shift+S', run: () => saveProject(true) },
@@ -91,6 +93,7 @@ export default function MenuBar() {
         { label: 'OBS 설정 안내', run: showObsGuide },
         { label: '단축키 보기', run: showShortcuts },
         { label: '업데이트 확인', run: async () => { const u = await api.update.check(); if (u?.state === 'portable') inform('포터블 버전은 자동 업데이트가 되지 않습니다. 새 버전은 릴리즈 페이지에서 새 포터블 파일을 받아 바꿔 주세요.'); else if (!u || u.state === 'none') inform('지금 쓰는 버전이 최신이거나, 업데이트를 확인하지 못했습니다.') } },
+        { label: '업데이트 내용 보기', run: () => showWhatsNew(RELEASE_NOTES) },
         { label: '로그 내보내기...', run: () => api.exportLog() },
         { label: '로그 폴더 열기', run: () => api.openLogFolder() },
         { label: '화면 설정 초기화...', run: resetUiPrefs },

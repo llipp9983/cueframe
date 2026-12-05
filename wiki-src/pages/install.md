@@ -72,7 +72,7 @@
 판매자가 올린 파일이 중간에 바뀌지 않았는지 **SHA-256 해시**로 확인할 수 있습니다. 받은 파일이 있는 폴더에서 PowerShell을 열고 입력합니다. (파일 이름은 받은 파일에 맞게 바꾸세요.)
 
 ```
-Get-FileHash .\CUEFRAME-1.10.0-win-x64.exe -Algorithm SHA256
+Get-FileHash .\CUEFRAME-1.10.1-win-x64.exe -Algorithm SHA256
 ```
 
 ![PowerShell에서 해시 확인 (예시 화면)](img/hash-check.png)
@@ -81,6 +81,9 @@ Get-FileHash .\CUEFRAME-1.10.0-win-x64.exe -Algorithm SHA256
 
 | 버전 | 파일 | SHA-256 |
 |---|---|---|
+| 1.10.1 | `CUEFRAME-1.10.1-win-x64.exe` | `870201e6b927285bf3fd01d474eb78d57a427e769ad56c93d111dc75dc60880b` |
+| 1.10.1 | `CUEFRAME-1.10.1-win-x64.zip` | `685836990114f1e37d1fdeea16d9102c418eb7160ab1f211eef9e627a128a552` |
+| 1.10.1 | `CUEFRAME-1.10.1-portable.exe` | `50f0b4bf6fe6247d2fad0bb54fcd1bf284dc6ba8a66e4dde16fe7804562dda72` |
 | 1.10.0 | `CUEFRAME-1.10.0-win-x64.exe` | `a5efe4b24b824ec88bab34e8a9f967a00f98d96491508ad128f7a7edc9055768` |
 | 1.10.0 | `CUEFRAME-1.10.0-win-x64.zip` | `3b541e67c840ca7a8181b4f59009bb7edf8b8538a5ce7d1d97311cb1af017668` |
 | 1.10.0 | `CUEFRAME-1.10.0-portable.exe` | `62b7e85e8806dcd49cc5a42ded707e033eeaba54ad8326ad9171eeda4bf3f49a` |
@@ -104,6 +107,6 @@ Get-FileHash .\CUEFRAME-1.10.0-win-x64.exe -Algorithm SHA256
 
 ## 6. 업데이트와 삭제
 
-- **업데이트**: 설치 파일로 설치했다면 새 버전이 나올 때 프로그램 안에 알림이 뜹니다. 만들어 둔 프로젝트는 그대로 남습니다.
+- **업데이트**: 설치 파일로 설치했다면 새 버전이 나올 때 프로그램 안에 알림이 뜹니다. 만들어 둔 프로젝트는 그대로 남습니다. 업데이트한 뒤 처음 켜면 **무엇이 새로워졌는지** 창으로 알려 주며, **[도움말] ▸ [업데이트 내용 보기]** 에서 다시 볼 수 있습니다.
 - **삭제**: Windows `설정` ▸ `앱` ▸ `설치된 앱`에서 **CUEFRAME** ▸ 제거. (zip은 폴더를 지우면 됩니다.)
 - 프로젝트 파일은 직접 고른 폴더에 있어 삭제해도 남습니다. 완전히 지우려면 [저장·복구·데이터 위치](files.md)의 폴더도 지우세요.

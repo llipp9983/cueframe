@@ -12,7 +12,7 @@ import {
 import { hitTest } from '../../core/geometry.js'
 import { alignLayers, distributeLayers } from '../../core/align.js'
 import { mediaUrl, resolveMedia, loadImageInfo, loadVideoInfo, estimateGifMemory } from '../scene/media.js'
-import { buildTemplateProject, exportDefinition, templateParts, chatStyleOf } from '../../core/templates.js'
+import { buildTemplateProject, exportDefinition, templateParts, templateSceneLayers, chatStyleOf } from '../../core/templates.js'
 import { projectToTemplateDef, isTemplateFileName } from '../../core/templatePack.js'
 import { ask, askSave, inform, promptName, showText } from '../dialogs/dialogStore.js'
 import { OBS_GUIDE, SHORTCUTS_TEXT, ABOUT_TEXT } from '../dialogs/texts.js'
@@ -442,6 +442,34 @@ export async function applyTemplate(t, dir) {
   st().loadProject({ project: buildTemplateProject(t, d), dir: null })
   st().set({ dirty: true, notice: `'${t.name}' 템플릿으로 시작했습니다. 카운트다운 시각과 문구를 바꿔 보세요.` })
   clearAutosave()
+}
+
+/** 지금 장면에만 템플릿 화면을 넣는다. 다른 장면과 프로젝트 설정(전환 효과 등)은 그대로 둔다. */
+export async function applyTemplateScene(t, dir, which = 'wait') {
+  if (st().broadcastLock) {
+    st().set({ notice: '방송 중 잠금이 켜져 있어 템플릿을 넣지 않았습니다.' })
+    return
+  }
+  const d = await dirOf(dir)
+  const { scenes, activeSceneId, layers } = st()
+  const scene = scenes.find((x) => x.id === activeSceneId)
+  // 후원 알림 칸은 템플릿에 없는 기능 칸이라 남겨 둔다
+  const keep = layers.filter((l) => l.kind === 'Alert')
+  if (layers.length > keep.length) {
+    const ok = await ask({
+      title: '지금 장면에 템플릿 넣기',
+      message: `'${scene?.name}' 장면의 레이어를 '${t.name}' 템플릿으로 바꿀까요?\n다른 장면은 그대로이고, Ctrl+Z로 되돌릴 수 있습니다.${keep.length ? ' 후원 알림 칸은 남겨 둡니다.' : ''}`,
+      buttons: [{ label: '바꾸기', value: true, accent: true }, { label: '취소', value: false }],
+      cancelValue: false,
+    })
+    if (!ok) return
+  }
+  // 물어보는 사이에 장면이 바뀌었으면 넣지 않는다
+  if (st().activeSceneId !== activeSceneId) return
+  let next = templateSceneLayers(t, d, which)
+  for (const l of keep) next = insertLayer(next, l)
+  st().commit(next, { selection: [] })
+  st().set({ notice: `'${scene?.name}' 장면에 '${t.name}' 템플릿을 넣었습니다. 다른 장면은 그대로입니다.` })
 }
 
 /** 채팅창 모양만: 지금 장면의 채팅창에 입히고, 없으면 새로 만든다 */

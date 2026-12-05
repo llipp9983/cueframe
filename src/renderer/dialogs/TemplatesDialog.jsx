@@ -3,8 +3,9 @@ import { Shell } from './Shell.jsx'
 import { useDialogs, showTemplatePreview } from './dialogStore.js'
 import { api } from '../api.js'
 import { TEMPLATES } from '../../core/templates.js'
+import { useStore } from '../store.js'
 import { mediaUrl } from '../scene/media.js'
-import { applyTemplate, applyTemplateChat, applyTemplateTransition, applyTemplateMotion, exportTemplate, importTemplate, removeTemplate, saveCurrentAsTemplate } from '../editor/actions.js'
+import { applyTemplate, applyTemplateScene, applyTemplateChat, applyTemplateTransition, applyTemplateMotion, exportTemplate, importTemplate, removeTemplate, saveCurrentAsTemplate } from '../editor/actions.js'
 
 const small = { padding: '2px 8px', minHeight: 24, fontSize: 12 }
 
@@ -27,6 +28,8 @@ function Card({ t, thumb, onStart, children }) {
 
 export default function TemplatesDialog({ d }) {
   const close = useDialogs((s) => s.close)
+  const intoScene = d.props?.mode === 'scene'
+  const sceneName = useStore((s) => s.scenes.find((x) => x.id === s.activeSceneId)?.name)
   const [dir, setDir] = useState(null)
   const [user, setUser] = useState({ dir: '', items: [] })
   const chatSection = useRef(null)
@@ -54,10 +57,12 @@ export default function TemplatesDialog({ d }) {
   )
   // 카드를 누르면 바로 시작하지 않고, 큰 미리보기 창에서 보고 고른다
   const preview = (t, tdir, thumb) => async () => {
-    const r = await showTemplatePreview({ t, dir: tdir ?? dir, thumb })
+    const r = await showTemplatePreview({ t, dir: tdir ?? dir, thumb, mode: d.props?.mode, sceneName })
     if (!r) return
     close(d.id, true)
     if (r === 'start') await applyTemplate(t, tdir)
+    else if (r === 'scene-wait') await applyTemplateScene(t, tdir, 'wait')
+    else if (r === 'scene-soon') await applyTemplateScene(t, tdir, 'soon')
     else if (r === 'chat') await applyTemplateChat(t, tdir)
     else if (r === 'transition') await applyTemplateTransition(t, tdir)
     else if (r === 'motion') await applyTemplateMotion(t, tdir)
@@ -68,10 +73,10 @@ export default function TemplatesDialog({ d }) {
   }
 
   return (
-    <Shell id={d.id} title="템플릿" width={820} cancelValue={false} foot={<button onClick={() => close(d.id, false)}>닫기</button>}>
+    <Shell id={d.id} title={intoScene ? `템플릿 · '${sceneName}' 장면에 넣기` : '템플릿'} width={820} cancelValue={false} foot={<button onClick={() => close(d.id, false)}>닫기</button>}>
       <div className="body" style={{ whiteSpace: 'normal' }}>
         <div className="muted" style={{ marginBottom: 10, lineHeight: 1.6 }}>
-          템플릿을 누르면 큰 미리보기 창이 열리고, 거기서 [이 템플릿으로 시작]을 누르면 배경, 소품, 문구, 채팅창, 움직이는 효과가 한 번에 만들어집니다(장면 2개: "대기 중", "곧 시작"). 카드 아래의 [채팅창만]·[전환만]·[움직임만]은 지금 작업 중인 프로젝트에 그 부분만 적용합니다.
+          템플릿을 누르면 큰 미리보기 창이 열립니다. [지금 장면에 넣기]는 편집 중인 장면에만 배경, 소품, 문구, 채팅창, 효과를 넣고 다른 장면은 그대로 둡니다. [{intoScene ? '새 프로젝트로 시작' : '이 템플릿으로 시작'}]은 장면 2개짜리 프로젝트를 새로 만듭니다. 장면마다 다른 템플릿을 쓰려면 장면 탭의 ＋ 를 누른 뒤 넣으세요.
         </div>
         <div className="row" style={{ marginBottom: 12, flexWrap: 'wrap' }}>
           <button

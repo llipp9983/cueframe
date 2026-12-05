@@ -198,7 +198,7 @@ function EmptyHint() {
           <button onClick={addProps}>소품 추가</button>
           <button onClick={addChat}>채팅창 추가</button>
           <button onClick={() => addText('text')}>문구 추가</button>
-          <button onClick={showTemplates}>템플릿으로 시작</button>
+          <button onClick={() => showTemplates({ mode: 'scene' })}>이 장면에 템플릿 넣기</button>
         </div>
       </div>
     </div>

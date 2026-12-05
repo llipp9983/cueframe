@@ -445,7 +445,8 @@ describe('particles and extra effects', () => {
 })
 
 import fs from 'node:fs'
-import { TEMPLATES, buildTemplateProject, soonSpecs } from '../src/core/templates.js'
+import { RELEASE_NOTES, compareVersions, notesToShow } from '../src/core/releaseNotes.js'
+import { TEMPLATES, buildTemplateProject, templateSceneLayers, soonSpecs } from '../src/core/templates.js'
 import { isTransition } from '../src/core/transitions.js'
 describe('templates', () => {
   it('has unique ids and every art file on disk', () => {
@@ -619,3 +620,39 @@ describe('youtube chat helpers', () => {
     expect(explainApiError(500, {}).retry).toBe(true)
   })
 })
+
+describe('장면 하나에 템플릿 넣기', () => {
+  it('화면 하나의 레이어를 만들고, 부를 때마다 새 id를 쓰며, 카운트다운은 10분 뒤', () => {
+    const t = TEMPLATES.find((x) => x.id === 'seollal-sunrise')
+    const now = Date.parse('2026-01-01T00:00:00Z')
+    const a = templateSceneLayers(t, 'C:/res/templates', 'wait', now)
+    const b = templateSceneLayers(t, 'C:/res/templates', 'wait', now)
+    expect(a.length).toBe(t.wait.length)
+    expect(new Set([...a, ...b].map((l) => l.id)).size).toBe(a.length * 2)
+    expect(a.find((l) => l.kind === 'Text' && l.text.mode === 'countdown').text.targetAt).toBe('2026-01-01T00:10:00.000Z')
+    const soon = templateSceneLayers(t, 'C:/res/templates', 'soon', now)
+    expect(soon.some((l) => l.kind === 'Chat')).toBe(false)
+  })
+})
+
+describe('업데이트 후 새로워진 점', () => {
+  const notes = [{ version: '1.10.1', items: ['c'] }, { version: '1.10.0', items: ['b'] }, { version: '1.9.4', items: ['a'] }]
+  const versions = (o) => notesToShow(o, notes).map((n) => n.version)
+  it('버전은 숫자로 비교한다', () => {
+    expect(compareVersions('1.10.0', '1.9.4')).toBeGreaterThan(0)
+    expect(compareVersions('1.10.1', '1.10.1')).toBe(0)
+  })
+  it('마지막으로 본 버전보다 새 것만, 처음 설치에는 없음', () => {
+    expect(versions({ current: '1.10.1', lastSeen: '1.9.4', existingUser: true })).toEqual(['1.10.1', '1.10.0'])
+    expect(versions({ current: '1.10.1', lastSeen: '1.10.1', existingUser: true })).toEqual([])
+    expect(versions({ current: '1.10.0', lastSeen: '1.10.1', existingUser: true })).toEqual([])
+    expect(versions({ current: '1.10.1', lastSeen: null, existingUser: false })).toEqual([])
+    expect(versions({ current: '1.10.1', lastSeen: null, existingUser: true })).toEqual(['1.10.1', '1.10.0'])
+  })
+  it('지금 버전의 안내가 적혀 있어야 릴리즈할 수 있다', () => {
+    const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'))
+    expect(RELEASE_NOTES[0].version).toBe(pkg.version)
+    expect(RELEASE_NOTES[0].items.length).toBeGreaterThan(0)
+  })
+})
+
