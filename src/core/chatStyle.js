@@ -63,6 +63,7 @@ export function defaultChatStyle() {
     // 닉네임
     nickSize: 26,
     nickColor: '#4FD1B1',
+    showNick: true,
     nickBold: true,
     nickNewLine: false,
     streamerNickColor: '#F2B544',
@@ -151,6 +152,7 @@ export function normalizeChatStyle(raw) {
     profileCircle: bool(r.profileCircle, d.profileCircle),
     nickSize: clamp(num(r.nickSize, d.nickSize), 10, 80),
     nickColor: hex(r.nickColor, d.nickColor),
+    showNick: bool(r.showNick, d.showNick),
     nickBold: bool(r.nickBold, d.nickBold),
     nickNewLine: bool(r.nickNewLine, d.nickNewLine),
     streamerNickColor: hex(r.streamerNickColor, d.streamerNickColor),

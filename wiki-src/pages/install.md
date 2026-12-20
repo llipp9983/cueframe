@@ -72,7 +72,7 @@
 판매자가 올린 파일이 중간에 바뀌지 않았는지 **SHA-256 해시**로 확인할 수 있습니다. 받은 파일이 있는 폴더에서 PowerShell을 열고 입력합니다. (파일 이름은 받은 파일에 맞게 바꾸세요.)
 
 ```
-Get-FileHash .\CUEFRAME-1.10.1-win-x64.exe -Algorithm SHA256
+Get-FileHash .\CUEFRAME-1.11.0-win-x64.exe -Algorithm SHA256
 ```
 
 ![PowerShell에서 해시 확인 (예시 화면)](img/hash-check.png)
@@ -81,6 +81,9 @@ Get-FileHash .\CUEFRAME-1.10.1-win-x64.exe -Algorithm SHA256
 
 | 버전 | 파일 | SHA-256 |
 |---|---|---|
+| 1.11.0 | `CUEFRAME-1.11.0-win-x64.exe` | `3f9ccf94504a6d402d6466ab4f1a536780c374ce265bc195657eacefc0978cb1` |
+| 1.11.0 | `CUEFRAME-1.11.0-win-x64.zip` | `304ba0144cca20cafe6846fec392f253bf87621cf0d46dcf003b58b476758350` |
+| 1.11.0 | `CUEFRAME-1.11.0-portable.exe` | `e67937755bf34e0f4c5379910f3a84e5547b081d2a85dce5b8f9f5c37fef844e` |
 | 1.10.1 | `CUEFRAME-1.10.1-win-x64.exe` | `870201e6b927285bf3fd01d474eb78d57a427e769ad56c93d111dc75dc60880b` |
 | 1.10.1 | `CUEFRAME-1.10.1-win-x64.zip` | `685836990114f1e37d1fdeea16d9102c418eb7160ab1f211eef9e627a128a552` |
 | 1.10.1 | `CUEFRAME-1.10.1-portable.exe` | `50f0b4bf6fe6247d2fad0bb54fcd1bf284dc6ba8a66e4dde16fe7804562dda72` |

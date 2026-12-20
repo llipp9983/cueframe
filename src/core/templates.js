@@ -33,6 +33,7 @@ import christmasGift from './templates/christmas-gift.js'
 import justChat from './templates/justchat.js'
 import seollalHanji from './templates/seollal-hanji.js'
 import seollalSunrise from './templates/seollal-sunrise.js'
+import valentineHeart from './templates/valentine-heart.js'
 
 /**
  * 모든 템플릿에 공통으로 비네트(가장자리를 은은하게 어둡게)를 깐다. 글자·채팅창 바로 아래, 그림 위에 놓인다.
@@ -50,7 +51,7 @@ export function withVignette(t) {
   return { ...t, wait: put(t.wait), ...(Array.isArray(t.soon) ? { soon: put(t.soon) } : {}) }
 }
 
-export const TEMPLATES = [seollalHanji, seollalSunrise, christmasAurora, christmasGift, skyOnline, gamingRoom, winterPixel, lofiWindow, starryNight, neonCity, sakuraCafe, sunsetBeach, ...justChat,
+export const TEMPLATES = [valentineHeart, seollalHanji, seollalSunrise, christmasAurora, christmasGift, skyOnline, gamingRoom, winterPixel, lofiWindow, starryNight, neonCity, sakuraCafe, sunsetBeach, ...justChat,
 ].map(withVignette)
 
 const presetStyle = (name) => (BUILTIN_PRESETS.find((p) => p.name === name) ?? BUILTIN_PRESETS[0]).style
@@ -122,6 +123,8 @@ export function templateSceneLayers(t, dir, which = 'wait', now = Date.now()) {
 export function buildTemplateProject(t, dir, now = Date.now()) {
   const base = emptyProject(t.name)
   const wait = newScene(t.sceneNames?.[0] ?? '대기 중', templateSceneLayers(t, dir, 'wait', now))
+  // 카운트다운이 있는 대기 화면은 0이 되면 "곧 시작"으로 저절로 넘어가게 해 둔다([방송] 메뉴에서 끌 수 있다)
+  if (wait.layers.some((l) => l.kind === 'Text' && l.text.mode === 'countdown')) wait.autoNext = true
   const soon = newScene(t.sceneNames?.[1] ?? '곧 시작', templateSceneLayers(t, dir, 'soon', now))
   const transitionImages = (t.transitionImages ?? []).map((f) => `${dir}/${t.id}/${f}`)
   return { ...base, output: { ...base.output, transition: t.transition ?? 'fade', transitionImages }, scenes: [wait, soon], activeSceneId: wait.id, layers: wait.layers }
@@ -146,4 +149,21 @@ export function templateParts(t, dir) {
     transitionImages: (t.transitionImages ?? []).map((f) => `${dir}/${t.id}/${f}`),
     motion,
   }
+}
+
+/** 저챗 방 그림이 아닌 화면에서 캐릭터를 놓을 때 쓰는 자리 */
+export const DEFAULT_SEATS = [{ cx: 700, bottom: 1000, h: 560 }]
+
+/** 지금 장면의 배경이 저챗 템플릿 방 그림이면 그 방의 앉는 자리들, 아니면 기본 자리 */
+export function seatsFor(layers) {
+  const bg = (layers ?? []).find((l) => l.kind === 'Background')
+  const id = /(jc-[a-z0-9-]+)[\\/][^\\/]*$/.exec(bg?.mediaPath ?? '')?.[1]
+  return TEMPLATES.find((t) => t.id === id)?.seats ?? DEFAULT_SEATS
+}
+
+/** 그림(비율 유지)을 자리에 앉힌 위치와 크기. scale = 키 배율 */
+export function fitToSeat(layer, seat, scale = 1) {
+  const h = Math.max(8, Math.round(seat.h * scale))
+  const w = Math.max(8, Math.round((layer.width / Math.max(1, layer.height)) * h))
+  return { width: w, height: h, x: Math.round(seat.cx - w / 2), y: Math.round(seat.bottom - h) }
 }

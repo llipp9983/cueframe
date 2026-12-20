@@ -72,6 +72,57 @@ function WhatsNewDialog({ d }) {
   )
 }
 
+function ObsDialog({ d }) {
+  const close = useDialogs((s) => s.close)
+  const obs = useStore((s) => s.obs)
+  const [port, setPort] = useState(String(obs.port ?? 4455))
+  const [pw, setPw] = useState('')
+  const [remember, setRemember] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const connected = obs.state === 'connected'
+  const run = (f) => async () => {
+    setBusy(true)
+    try {
+      await f()
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Shell id={d.id} title="OBS 가상 카메라" width={520} cancelValue={true} foot={<button className="accent" onClick={() => close(d.id, true)}>닫기</button>}>
+      <div className="body" style={{ whiteSpace: 'normal', lineHeight: 1.6 }}>
+        <div className="muted" style={{ marginBottom: 10 }}>
+          OBS가 켜져 있으면 여기서 가상 카메라를 켜고 끌 수 있습니다. 이 PC의 OBS에만 연결합니다. OBS에서 <b>[도구 ▸ WebSocket 서버 설정]</b> 을 열어 <b>WebSocket 서버 활성화</b> 를 켜 주세요. (OBS 28 이상)
+        </div>
+        <div style={{ marginBottom: 10 }}>상태: <b style={{ color: connected ? 'var(--ok)' : 'var(--warn)' }}>{obs.text}</b></div>
+        {connected ? (
+          <div className="row" style={{ flexWrap: 'wrap' }}>
+            <button className={obs.virtualCam ? '' : 'accent'} disabled={busy} onClick={run(async () => { const r = await api.obs.virtualCam(!obs.virtualCam).catch((e) => ({ text: String(e.message ?? e).replace(/^Error invoking remote method '[^']*': (Error: )?/, '') })); if (r?.text && r.state !== 'connected') useStore.getState().set({ notice: r.text }) })}>
+              {obs.virtualCam ? '가상 카메라 끄기' : '가상 카메라 켜기'}
+            </button>
+            <button className="ghost" disabled={busy} onClick={() => api.obs.disconnect()}>연결 끊기</button>
+            <span className="muted">{obs.virtualCam ? '가상 카메라가 켜져 있습니다' : '꺼져 있습니다'}</span>
+          </div>
+        ) : (
+          <div style={{ display: 'grid', gridTemplateColumns: 'max-content 1fr', gap: 8, alignItems: 'center' }}>
+            <label htmlFor="obs-port">포트</label>
+            <input id="obs-port" type="text" inputMode="numeric" value={port} onChange={(e) => setPort(e.target.value.replace(/[^0-9]/g, '').slice(0, 5))} style={{ width: 90 }} />
+            <label htmlFor="obs-pw">비밀번호</label>
+            <input id="obs-pw" type="password" autoComplete="off" value={pw} placeholder={obs.hasSaved ? '저장된 비밀번호를 씁니다' : '없으면 비워 두세요'} onChange={(e) => setPw(e.target.value)} />
+            <span />
+            <label className="check"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />이 PC에 암호화해서 저장</label>
+            <span />
+            <div className="row">
+              <button className="accent" disabled={busy || obs.state === 'connecting'} onClick={run(async () => { await api.obs.connect({ port: Number(port) || 4455, password: pw, remember }) })}>연결</button>
+              {obs.hasSaved && <button className="ghost" onClick={() => api.obs.forget()}>저장한 정보 지우기</button>}
+            </div>
+          </div>
+        )}
+      </div>
+    </Shell>
+  )
+}
+
 function GuideDialog({ d }) {
   const close = useDialogs((s) => s.close)
   const kind = d.props.kind ?? 'chzzk'
@@ -125,6 +176,7 @@ export default function Dialogs() {
       case 'ask': return <AskDialog key={d.id} d={d} />
       case 'prompt': return <PromptDialog key={d.id} d={d} />
       case 'text': return <TextDialog key={d.id} d={d} />
+      case 'obs': return <ObsDialog key={d.id} d={d} />
       case 'guide': return <GuideDialog key={d.id} d={d} />
       case 'whatsNew': return <WhatsNewDialog key={d.id} d={d} />
       case 'connect': return <ConnectDialog key={d.id} d={d} />

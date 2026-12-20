@@ -158,3 +158,9 @@ export function transitionFrames(id) {
   }
   return { prevFrom: SHOW, prevTo: t.prevTo, nextFrom: t.nextFrom, nextTo: t.nextTo ?? SHOW }
 }
+
+/** 가벼운 모드에서는 화면 전체를 그리는 큰 전환(파도·눈보라·도트·사진)을 부드러운 겹침으로 바꾼다. */
+export function effectiveTransition(output) {
+  const id = output?.transition ?? 'fade'
+  return output?.light === true && id in OVERLAY_TRANSITIONS ? 'fade' : id
+}

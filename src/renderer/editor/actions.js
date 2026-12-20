@@ -12,7 +12,7 @@ import {
 import { hitTest } from '../../core/geometry.js'
 import { alignLayers, distributeLayers } from '../../core/align.js'
 import { mediaUrl, resolveMedia, loadImageInfo, loadVideoInfo, estimateGifMemory } from '../scene/media.js'
-import { buildTemplateProject, exportDefinition, templateParts, templateSceneLayers, chatStyleOf } from '../../core/templates.js'
+import { buildTemplateProject, exportDefinition, templateParts, templateSceneLayers, chatStyleOf, seatsFor, fitToSeat } from '../../core/templates.js'
 import { projectToTemplateDef, isTemplateFileName } from '../../core/templatePack.js'
 import { ask, askSave, inform, promptName, showText } from '../dialogs/dialogStore.js'
 import { OBS_GUIDE, SHORTCUTS_TEXT, ABOUT_TEXT } from '../dialogs/texts.js'
@@ -73,13 +73,38 @@ export async function addTable() {
   st().commit(insertLayer(st().layers, layer), { selection: [layer.id] })
 }
 
+/** 캐릭터 그림(PNG)을 골라 방의 소파·의자 자리에 바로 앉힌다 */
+export async function addCharacter() {
+  const paths = await api.pickMedia({ kind: 'prop', multi: true })
+  await addPropsFromPaths(paths, null, { seat: true })
+}
+
+/** 선택한 소품을 n번째 자리로 옮긴다(키는 그 자리 기준으로 다시 맞춘다) */
+export function seatSelected(n = 0) {
+  const { layers, selectedIds } = st()
+  const seats = seatsFor(layers)
+  const seat = seats[Math.min(n, seats.length - 1)]
+  st().commit(layers.map((l) => (selectedIds.includes(l.id) && l.kind === 'Prop' && !l.locked ? { ...l, ...fitToSeat(l, seat) } : l)))
+}
+
+/** 선택한 소품의 키를 배율만큼 바꾼다. 발(아래 가운데)은 그대로 둔다. */
+export function scaleSelected(factor) {
+  const { layers, selectedIds } = st()
+  st().commit(layers.map((l) => {
+    if (!selectedIds.includes(l.id) || l.kind !== 'Prop' || l.locked) return l
+    const h = Math.max(8, Math.round(l.height * factor))
+    const w = Math.max(8, Math.round((l.width / Math.max(1, l.height)) * h))
+    return { ...l, width: w, height: h, x: Math.round(l.x + l.width / 2 - w / 2), y: Math.round(l.y + l.height - h) }
+  }), { key: 'scale-sel' })
+}
+
 export async function addProps() {
   const paths = await api.pickMedia({ kind: 'prop', multi: true })
   await addPropsFromPaths(paths, null)
 }
 
 /** at = 끌어다 놓은 캔버스 좌표. 테이블 위에 놓으면 윗면에 바로 올린다. */
-export async function addPropsFromPaths(paths, at) {
+export async function addPropsFromPaths(paths, at, { seat = false } = {}) {
   if (!paths.length) return
   let layers = st().layers
   const ids = []
@@ -94,6 +119,7 @@ export async function addPropsFromPaths(paths, at) {
     const spread = Math.round((i - (paths.length - 1) / 2) * (layer.width + 20))
     if (at) layer = { ...layer, x: Math.round(at.x - layer.width / 2 + spread), y: Math.round(at.y - layer.height / 2) }
     else layer = { ...layer, x: Math.round(layer.x + spread) }
+    if (seat) { const seats = seatsFor(layers); layer = { ...layer, ...fitToSeat(layer, seats[i % seats.length]) } }
     if (sy != null && (dropTable || (!at && snapOn.value))) layer = placeOnSurface(layer, sy, info.analysis)
     layers = insertLayer(layers, layer)
     ids.push(layer.id)
@@ -137,6 +163,23 @@ export async function relink(id) {
   if (!path) return
   st().patchLayer(id, { mediaPath: path })
   st().setMissing(id, false)
+}
+
+/** 빠진 파일이 있는 요소들을 한 폴더에서 이름으로 한꺼번에 다시 연결한다(지금 장면) */
+export async function relinkMissingInFolder() {
+  const { layers, missing } = st()
+  const lost = layers.filter((l) => missing[l.id] && l.mediaPath)
+  if (!lost.length) return
+  const names = [...new Set(lost.map((l) => fileNameOf(l.mediaPath)))]
+  const { folder, found } = await api.findInFolder(names)
+  if (!folder) return
+  const fixed = lost.filter((l) => found[fileNameOf(l.mediaPath)])
+  if (fixed.length) {
+    st().commit(st().layers.map((l) => (fixed.some((f) => f.id === l.id) ? { ...l, mediaPath: found[fileNameOf(l.mediaPath)] } : l)))
+    for (const l of fixed) st().setMissing(l.id, false)
+  }
+  const rest = lost.length - fixed.length
+  st().set({ notice: fixed.length ? `${fixed.length}개 파일을 다시 연결했습니다.${rest ? ` 못 찾은 ${rest}개는 직접 연결해 주세요.` : ''}` : '그 폴더에서 같은 이름의 파일을 찾지 못했습니다.' })
 }
 
 // ── 레이어 조작
@@ -547,6 +590,18 @@ export async function saveCurrentAsTemplate() {
   const s = st()
   const scenes = s.allScenes()
   const i = scenes.findIndex((x) => x.id === s.activeSceneId)
+  // 뒤에 장면이 더 있으면 어디까지 담을지 묻는다(지금 장면만 담으면 "곧 시작"은 지금 장면에서 자동으로 만든다)
+  let withNext = false
+  if (scenes[i + 1]) {
+    const pick = await ask({
+      title: '내 템플릿으로 저장',
+      message: `'${scenes[i].name}' 장면만 템플릿으로 저장할까요, 다음 장면 '${scenes[i + 1].name}' 까지 함께 담을까요?\n장면 하나만 담은 템플릿도 [지금 장면에 넣기]로 어느 장면에든 넣을 수 있습니다.`,
+      buttons: [{ label: '지금 장면만', value: 'one', accent: true }, { label: '다음 장면까지', value: 'two' }, { label: '취소', value: null }],
+      cancelValue: null,
+    })
+    if (!pick) return null
+    withNext = pick === 'two'
+  }
   const name = await promptName({ title: '내 템플릿으로 저장', label: '템플릿 이름을 입력하세요.', initial: s.projectName === '제목 없음' ? '' : s.projectName })
   if (!name) return null
   const names = new Map() // 원본 경로 → 템플릿 안의 그림 이름
@@ -565,7 +620,7 @@ export async function saveCurrentAsTemplate() {
   const { def, skipped } = projectToTemplateDef({
     name,
     waitLayers: scenes[i].layers,
-    soonLayers: scenes[i + 1]?.layers ?? null,
+    soonLayers: withNext ? scenes[i + 1].layers : null,
     output: s.output,
     fileFor,
   })

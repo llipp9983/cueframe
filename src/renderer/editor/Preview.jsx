@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { useStore } from '../store.js'
 import { Stage, Fit } from '../scene/SceneView.jsx'
 import TransitionStage from '../scene/TransitionStage.jsx'
+import { effectiveTransition } from '../../core/transitions.js'
 import { corners, handlePoints, hitHandle, hitLayer, resizeLayer, rotationFromPointer, HANDLE_SIZE, center } from '../../core/geometry.js'
 import { referenceTable, surfaceY, snapProps } from '../../core/scene.js'
 import { clamp } from '../../core/layer.js'
@@ -241,12 +242,12 @@ export default function Preview() {
           <TransitionStage
             sceneKey={sceneKey}
             layers={layers}
-            transition={output.transition ?? 'fade'}
+            transition={effectiveTransition(output)}
             transitionImages={output.transitionImages ?? []}
             projectDir={projectDir}
-            renderPrev={(prevLayers, dir) => <Stage layers={prevLayers} projectDir={dir} chat={chat} scale={scale} />}
+            renderPrev={(prevLayers, dir) => <Stage layers={prevLayers} projectDir={dir} chat={chat} scale={scale} light={output.light} />}
           >
-            <Stage layers={layers} projectDir={projectDir} chat={chat} scale={scale} missing={missing} onMedia={onMedia} />
+            <Stage layers={layers} projectDir={projectDir} chat={chat} scale={scale} missing={missing} onMedia={onMedia} light={output.light} />
           </TransitionStage>
           <Overlay scale={scale} w={w} h={h} />
           <Interactive scale={scale} w={w} h={h} />

@@ -37,6 +37,8 @@ export const promptName = (props) => open('prompt', props)
 export const showText = (props) => open('text', props)
 /** props.startup 이면 프로그램을 켤 때 나오는 모양(로그인하지 않음 버튼 포함) */
 export const showConnect = (props = {}) => open('connect', props)
+/** OBS(가상 카메라) 연결 창 */
+export const showObs = () => open('obs', {})
 export const showGuide = () => open('guide', { kind: 'chzzk' })
 export const showStartGuide = () => open('guide', { kind: 'start' })
 /** props.focus === 'justchat' 이면 저챗 템플릿 구역으로 바로 내려가 보여 준다 */

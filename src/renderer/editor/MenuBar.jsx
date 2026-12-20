@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store.js'
 import { api } from '../api.js'
 import { newProject, openProject, saveProject, showObsGuide, showShortcuts, showAbout, duplicateSelected, selectAll, flipSelected, deleteSelected } from './actions.js'
-import { inform, askYesNo, showTemplates, showStartGuide, showWhatsNew } from '../dialogs/dialogStore.js'
+import { inform, askYesNo, showTemplates, showStartGuide, showWhatsNew, showObs } from '../dialogs/dialogStore.js'
 import { RELEASE_NOTES } from '../../core/releaseNotes.js'
 import { fileNameOf } from '../../core/layer.js'
 
@@ -91,6 +91,7 @@ export default function MenuBar() {
       <Menu id="help" open={open} setOpen={setOpen} label="도움말" mnemonic="H" items={[
         { label: '시작하기 안내', run: showStartGuide },
         { label: 'OBS 설정 안내', run: showObsGuide },
+        { label: 'OBS 가상 카메라 연결...', run: showObs },
         { label: '단축키 보기', run: showShortcuts },
         { label: '업데이트 확인', run: async () => { const u = await api.update.check(); if (u?.state === 'portable') inform('포터블 버전은 자동 업데이트가 되지 않습니다. 새 버전은 릴리즈 페이지에서 새 포터블 파일을 받아 바꿔 주세요.'); else if (!u || u.state === 'none') inform('지금 쓰는 버전이 최신이거나, 업데이트를 확인하지 못했습니다.') } },
         { label: '업데이트 내용 보기', run: () => showWhatsNew(RELEASE_NOTES) },

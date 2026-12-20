@@ -16,6 +16,7 @@ import * as actions from './actions.js'
 import SceneBar from './SceneBar.jsx'
 import { showConnect, showStart, showWhatsNew } from '../dialogs/dialogStore.js'
 import { notesToShow } from '../../core/releaseNotes.js'
+import { countdownJustEnded } from '../../core/timer.js'
 import { newProject, openProject, saveProject, confirmDiscard, offerRecovery, writeAutosaveIfDirty, clearAutosave, startRename, deleteSelected, nudgeSelected, duplicateSelected, flipSelected, alignSelected, selectAll, setOpacitySelected, refreshRecent, loadUserPresets } from './actions.js'
 
 if (import.meta.env.DEV) window.__actions = actions // 개발 중 점검용
@@ -48,6 +49,7 @@ export default function EditorApp() {
     api.youtube.status().then((y) => s.set({ youtube: y }))
     api.ytweb.status().then((y) => s.set({ ytweb: y }))
     api.soop.status().then((y) => s.set({ soop: y }))
+    api.obs.status().then((o) => s.set({ obs: o }))
     api.update.state().then((u) => s.set({ update: u }))
     // 지난 실행에서 저장해 둔 후원 기록(그 사이 새로 들어온 후원은 그대로 뒤에 둔다)
     api.donation.history().then((old) => {
@@ -88,6 +90,7 @@ export default function EditorApp() {
       api.onYoutubeStatus((y) => useStore.getState().set({ youtube: y })),
       api.onYtwebStatus((y) => useStore.getState().set({ ytweb: y })),
       api.onSoopStatus((y) => useStore.getState().set({ soop: y })),
+      api.onObsStatus((o) => useStore.getState().set({ obs: o })),
       api.onChatMessage((m) => useStore.getState().addChat(m)),
       api.onProgress((p) => useStore.getState().set({ saving: p })),
       api.onBeforeClose(async () => {
@@ -98,6 +101,23 @@ export default function EditorApp() {
       }),
     ]
     return () => offs.forEach((f) => f())
+  }, [])
+
+  // 카운트다운이 0이 되는 순간, 자동 전환을 켠 장면이면 다음 장면으로 넘긴다(방송에 나가는 장면만 본다)
+  useEffect(() => {
+    const seen = new Set()
+    const t = setInterval(() => {
+      const s = useStore.getState()
+      const id = s.liveFollow ? s.activeSceneId : s.liveSceneId
+      const scenes = s.allScenes()
+      const i = scenes.findIndex((x) => x.id === id)
+      if (i < 0) return
+      if (!countdownJustEnded(seen, id, scenes[i].layers) || !scenes[i].autoNext || !scenes[i + 1]) return
+      if (s.liveFollow) s.switchScene(scenes[i + 1].id)
+      else s.setLiveScene(scenes[i + 1].id)
+      s.set({ notice: `카운트다운이 끝나 '${scenes[i + 1].name}' 장면으로 넘어갔습니다.` })
+    }, 250)
+    return () => clearInterval(t)
   }, [])
 
   // 치지직이 연결되면 샘플 채팅은 끈다(동시에 켜지지 않는다)

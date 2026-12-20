@@ -135,10 +135,10 @@ describe('project io', () => {
 })
 
 describe('chat', () => {
-  it('has 31 presets: 3 + 6 + 22', () => {
-    expect(BUILTIN_PRESETS).toHaveLength(31)
+  it('has 32 presets: 3 + 6 + 23', () => {
+    expect(BUILTIN_PRESETS).toHaveLength(32)
     const g = (n) => BUILTIN_PRESETS.filter((p) => p.group === n).length
-    expect([g('기본'), g('디자인'), g('템플릿')]).toEqual([3, 6, 22])
+    expect([g('기본'), g('디자인'), g('템플릿')]).toEqual([3, 6, 23])
   })
   it('clamps style', () => {
     const s = normalizeChatStyle({ title: 'x'.repeat(100), fontSize: 999, bgColor: 'red', shapes: Array(30).fill({ shape: 'heart' }) })
@@ -445,8 +445,10 @@ describe('particles and extra effects', () => {
 })
 
 import fs from 'node:fs'
+import { effectiveTransition } from '../src/core/transitions.js'
+import { countdownJustEnded, sceneCountdownTarget } from '../src/core/timer.js'
 import { RELEASE_NOTES, compareVersions, notesToShow } from '../src/core/releaseNotes.js'
-import { TEMPLATES, buildTemplateProject, templateSceneLayers, soonSpecs } from '../src/core/templates.js'
+import { TEMPLATES, buildTemplateProject, templateSceneLayers, soonSpecs, seatsFor, fitToSeat, DEFAULT_SEATS } from '../src/core/templates.js'
 import { isTransition } from '../src/core/transitions.js'
 describe('templates', () => {
   it('has unique ids and every art file on disk', () => {
@@ -653,6 +655,98 @@ describe('업데이트 후 새로워진 점', () => {
     const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'))
     expect(RELEASE_NOTES[0].version).toBe(pkg.version)
     expect(RELEASE_NOTES[0].items.length).toBeGreaterThan(0)
+  })
+})
+
+describe('카운트다운 끝나면 자동 전환', () => {
+  const cd = (at) => ({ kind: 'Text', visible: true, text: { mode: 'countdown', targetAt: new Date(at).toISOString() } })
+  it('남은 시간을 본 뒤 0이 되는 순간 한 번만 알린다', () => {
+    const seen = new Set()
+    const layers = [cd(10_000)]
+    expect(countdownJustEnded(seen, 'a', layers, 5_000)).toBe(false)
+    expect(countdownJustEnded(seen, 'a', layers, 9_999)).toBe(false)
+    expect(countdownJustEnded(seen, 'a', layers, 10_000)).toBe(true)
+    expect(countdownJustEnded(seen, 'a', layers, 10_250)).toBe(false)
+  })
+  it('이미 지난 목표 시각이면 켜자마자 넘어가지 않는다', () => {
+    expect(countdownJustEnded(new Set(), 'a', [cd(1_000)], 5_000)).toBe(false)
+  })
+  it('새 목표 시각을 맞추면 다시 동작하고, 카운트다운이 없거나 숨기면 무시', () => {
+    const seen = new Set()
+    countdownJustEnded(seen, 'a', [cd(10_000)], 1)
+    expect(countdownJustEnded(seen, 'a', [cd(10_000)], 10_001)).toBe(true)
+    countdownJustEnded(seen, 'a', [cd(20_000)], 10_002)
+    expect(countdownJustEnded(seen, 'a', [cd(20_000)], 20_001)).toBe(true)
+    expect(sceneCountdownTarget([{ kind: 'Prop' }])).toBeNull()
+    expect(sceneCountdownTarget([{ ...cd(5), visible: false }])).toBeNull()
+  })
+  it('장면의 자동 전환 설정이 저장·읽기에서 남는다', () => {
+    const p = emptyProject()
+    p.scenes[0].autoNext = true
+    p.scenes.push({ id: 'b', name: '둘', layers: [] })
+    const back = parseProject(serializeProject(p)).project
+    expect(back.scenes[0].autoNext).toBe(true)
+    expect(back.scenes[1].autoNext).toBeUndefined()
+  })
+  it('카운트다운이 있는 템플릿의 대기 장면은 자동 전환이 켜져 있다', () => {
+    const t = TEMPLATES.find((x) => x.id === 'seollal-sunrise')
+    const p = buildTemplateProject(t, 'C:/res/templates')
+    expect(p.scenes[0].autoNext).toBe(true)
+    expect(p.scenes[1].autoNext).toBeUndefined()
+  })
+})
+
+describe('저챗 캐릭터 자리', () => {
+  it('저챗 방 그림이면 그 방의 자리, 아니면 기본 자리', () => {
+    for (const t of TEMPLATES.filter((x) => x.justChat)) {
+      expect(t.seats?.length).toBeGreaterThan(0)
+      for (const s of t.seats) expect(s.cx > 0 && s.cx < 1390 && s.bottom > 300 && s.bottom <= 1080 && s.h > 100).toBe(true)
+      const bg = { kind: 'Background', mediaPath: `C:/res/templates/${t.id}/bg.jpg` }
+      expect(seatsFor([bg])).toBe(t.seats)
+      expect(seatsFor([{ ...bg, mediaPath: `C:\\res\\templates\\${t.id}\\bg.jpg` }])).toBe(t.seats)
+    }
+    expect(seatsFor([{ kind: 'Background', mediaPath: 'D:/내그림/방.png' }])).toBe(DEFAULT_SEATS)
+    expect(seatsFor([])).toBe(DEFAULT_SEATS)
+  })
+  it('비율을 지켜 자리의 가운데·바닥에 맞춘다', () => {
+    const r = fitToSeat({ width: 500, height: 1000 }, { cx: 1000, bottom: 800, h: 400 })
+    expect(r).toEqual({ width: 200, height: 400, x: 900, y: 400 })
+    expect(fitToSeat({ width: 500, height: 1000 }, { cx: 1000, bottom: 800, h: 400 }, 1.5).height).toBe(600)
+  })
+})
+
+describe('가벼운 모드', () => {
+  it('그림자·빛 번짐만 빼고 나머지 효과는 그대로 둔다', () => {
+    const fx = { shadow: 0.5, glow: 0.8, glowColor: '#ffe98a', blur: 4, dim: 0.2 }
+    expect(fxFilter(fx)).toMatch(/drop-shadow/)
+    const light = fxFilter(fx, true)
+    expect(light).not.toMatch(/drop-shadow/)
+    expect(light).toMatch(/blur\(4px\)/)
+    expect(light).toMatch(/brightness/)
+    expect(fxFilter({ shadow: 0.5, glow: 0.8, glowColor: '#fff', blur: 0, dim: 0 }, true)).toBeUndefined()
+  })
+  it('큰 전환(파도·눈보라·도트·사진)만 부드러운 겹침으로 바꾼다', () => {
+    for (const id of ['wave', 'snowstorm', 'pixel', 'photo']) {
+      expect(effectiveTransition({ transition: id })).toBe(id)
+      expect(effectiveTransition({ transition: id, light: true })).toBe('fade')
+    }
+    expect(effectiveTransition({ transition: 'iris', light: true })).toBe('iris')
+    expect(effectiveTransition({ light: true })).toBe('fade')
+  })
+  it('프로젝트에 저장되고 읽힌다', () => {
+    const p = emptyProject()
+    p.output.light = true
+    expect(parseProject(serializeProject(p)).project.output.light).toBe(true)
+    expect(parseProject(serializeProject(emptyProject())).project.output.light).toBe(false)
+  })
+})
+
+describe('닉네임 보이기', () => {
+  it('기본은 보이고, 끈 설정은 저장·정리 뒤에도 남는다', () => {
+    expect(normalizeChatStyle({}).showNick).toBe(true)
+    expect(normalizeChatStyle({ showNick: false }).showNick).toBe(false)
+    expect(normalizeChatStyle({ showNick: 'no' }).showNick).toBe(true)
+    expect(BUILTIN_PRESETS.every((p) => p.style.showNick === true)).toBe(true)
   })
 })
 

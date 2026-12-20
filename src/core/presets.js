@@ -104,6 +104,13 @@ export const BUILTIN_PRESETS = [
     shapes: [sh('sparkle', 'tl', 12, 8, 34, '#FFD93D'), sh('sparkle', 'tr', 12, 8, 34, '#FFFFFF'), sh('star', 'bl', 12, 8, 24, '#FF6F9C', -12), sh('star', 'br', 12, 8, 24, '#5CC8FF', 12)],
   }),
   // ── 겨울·크리스마스 5 (템플릿 그룹)
+  mk('밸런타인', '템플릿', {
+    title: 'SWEET CHAT', footer: '달콤한 하루 되세요', bgColor: '#FFE3EB', bgColor2: '#FFC2D4', bgOpacity: 0.92, borderColor: '#F2CF6A', borderWidth: 4, radius: 22,
+    textColor: '#5A1A30', nickColor: '#C42A5C', bubbleColor: '#FFFFFF', bubbleColor2: '#FFF1F4', bubbleBorderColor: '#F6A9BD', shadow: false, stitch: true, stitchColor: '#FFFFFF',
+    pattern: 'dots', patternColor: '#FFFFFF', patternOpacity: 0.25, titleBg: '#E23D6F', titleColor: '#FFFFFF', footerBg: '#7A3A22', footerColor: '#FFE3C8',
+    streamerNickColor: '#8C1C3D', streamerBubbleColor: '#FFD1DE',
+    shapes: [sh('heart', 'tl', 12, 8, 28, '#E23D6F', -10), sh('heart', 'tr', 12, 8, 28, '#E23D6F', 10), sh('heart', 'bl', 12, 8, 22, '#FF9DB8', -15), sh('heart', 'br', 12, 8, 22, '#FF9DB8', 15)],
+  }),
   mk('크리스마스 선물', '템플릿', {
     title: 'MERRY CHRISTMAS', footer: '메리 크리스마스!', bgColor: '#0F3D2A', bgColor2: '#1E6B46', bgOpacity: 0.96, borderColor: '#E0B84A', borderWidth: 4,
     radius: 20, textColor: '#4A2418', nickColor: '#C42A32', bubbleColor: '#FFF6E0', bubbleColor2: '#FFE9C4', bubbleBorderColor: '#E0B84A',

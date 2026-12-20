@@ -44,6 +44,7 @@ export const useStore = create((set, get) => ({
   chzzk: { state: 'disconnected', text: '연결 안 됨', hasKey: false, hasUserKey: false, clientId: '', loggedIn: false, autoConnect: false },
   ytweb: { state: 'disconnected', text: '연결 안 됨', target: '', autoConnect: false, title: '' },
   soop: { state: 'disconnected', text: '연결 안 됨', target: '', autoConnect: false, title: '' },
+  obs: { state: 'disconnected', text: 'OBS 연결 안 됨', virtualCam: false, port: 4455, hasSaved: false },
   youtube: { state: 'disconnected', text: '연결 안 됨', hasKey: false, hasUserKey: false, clientId: '', loggedIn: false, autoConnect: false, pollSeconds: 5, usage: { units: 0, quota: 10000, day: '' } },
   saving: null,
   notice: '',
@@ -204,6 +205,10 @@ export const useStore = create((set, get) => ({
     if (id === s.activeSceneId) Object.assign(patch, { activeSceneId: fallback.id, layers: fallback.layers, selectedIds: [], past: [], future: [], lastKey: null })
     if (s.liveSceneId === id) patch.liveSceneId = patch.activeSceneId ?? s.activeSceneId
     set(patch)
+  },
+  /** 그 장면의 카운트다운이 끝나면 다음 장면으로 자동 전환할지 */
+  setSceneAutoNext(id, on) {
+    set({ scenes: get().scenes.map((x) => (x.id === id ? { ...x, autoNext: on === true } : x)), dirty: true })
   },
   setLiveScene(id) {
     set({ liveSceneId: id, liveFollow: false })

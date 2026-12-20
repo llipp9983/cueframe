@@ -58,3 +58,31 @@ export function textParts(style, now = Date.now()) {
   const valueIndex = style.prefix !== '' ? 1 : 0
   return lines.map((text, i) => ({ text, sub: i !== valueIndex }))
 }
+
+/** 장면 안에서 방송에 보이는 카운트다운(목표 시각이 있는 것) 하나의 목표 시각(ms). 없으면 null. */
+export function sceneCountdownTarget(layers) {
+  for (const l of layers ?? []) {
+    if (l.kind !== 'Text' || l.visible === false || l.text?.mode !== 'countdown' || !l.text.targetAt) continue
+    const t = Date.parse(l.text.targetAt)
+    if (Number.isFinite(t)) return t
+  }
+  return null
+}
+
+/**
+ * 카운트다운이 0이 되는 순간을 알아챈다. seen 은 호출하는 쪽이 들고 있는 Set.
+ * 이 장면에서 남은 시간이 있는 걸 먼저 봤고(= 예전 목표 시각을 켜자마자 넘어가지 않게) 지금 0 이하가 되면 true.
+ * 같은 목표 시각으로는 한 번만 true.
+ */
+export function countdownJustEnded(seen, sceneId, layers, now = Date.now()) {
+  const t = sceneCountdownTarget(layers)
+  if (t === null) return false
+  const key = `${sceneId}|${t}`
+  if (t > now) {
+    seen.add(key)
+    return false
+  }
+  if (!seen.has(key)) return false
+  seen.delete(key)
+  return true
+}

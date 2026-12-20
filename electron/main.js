@@ -10,6 +10,8 @@ import * as chzzk from './chzzk.js'
 import * as youtube from './youtube.js'
 import * as ytweb from './ytweb.js'
 import * as soop from './soop.js'
+import * as obs from './obs.js'
+import { findByName } from './findFiles.js'
 import * as userTemplates from './templates.js'
 import { openProject, saveProject, isMedia, isAudio } from './projectIO.js'
 import * as updater from './updater.js'
@@ -393,6 +395,20 @@ function registerIpc() {
     if (files[0]) store.setSettings({ lastMediaDir: path.dirname(files[0]) })
     return files
   })
+  // 빠진 그림·영상 파일을 사용자가 고른 폴더(와 그 안쪽 몇 단계)에서 이름으로 찾아 준다. 폴더는 사용자가 직접 고른 것만 읽는다.
+  h('files:findInFolder', async (names) => {
+    const want = new Map()
+    for (const n of Array.isArray(names) ? names.slice(0, 500) : []) {
+      if (typeof n === 'string' && n && n.length < 260 && !/[\\/]/.test(n) && isMedia(n)) want.set(n.toLowerCase(), n)
+    }
+    if (!want.size) return { folder: null, found: {} }
+    const last = store.getSettings().lastMediaDir
+    const r = await dialog.showOpenDialog(editor, { title: '빠진 파일이 들어 있는 폴더 고르기', properties: ['openDirectory'], defaultPath: last && fs.existsSync(last) ? last : undefined })
+    if (r.canceled || !r.filePaths[0]) return { folder: null, found: {} }
+    const found = findByName(r.filePaths[0], want)
+    store.setSettings({ lastMediaDir: r.filePaths[0] })
+    return { folder: r.filePaths[0], found }
+  })
   h('dialog:message', async (opts = {}) => {
     const safe = {
       type: ['none', 'info', 'error', 'question', 'warning'].includes(opts.type) ? opts.type : 'info',
@@ -658,6 +674,11 @@ function registerIpc() {
   h('soop:status', () => soop.getStatus())
   h('soop:connect', (t) => soop.connect(t))
   h('soop:disconnect', () => soop.disconnect())
+  h('obs:status', () => obs.getStatus())
+  h('obs:connect', (o) => obs.connect({ port: o?.port, password: typeof o?.password === 'string' ? o.password.slice(0, 200) : '', remember: o?.remember === true }))
+  h('obs:disconnect', () => obs.disconnect())
+  h('obs:forget', () => obs.forget())
+  h('obs:virtualCam', (on) => obs.setVirtualCam(on === true))
 
   // 로그
   h('log:openFolder', () => shell.openPath(logDir()))
@@ -737,6 +758,7 @@ app.whenReady().then(() => {
   youtube.init(fromChat)
   ytweb.init(fromChat)
   soop.init(fromChat)
+  obs.init((ch, data) => send(editor, ch, data))
   updater.init((ch, data) => send(editor, ch, data), { beforeInstall: () => { forceClose = true } })
   // 처음 설치한 사람에게는 '새로워진 점'을 띄우지 않는다
   if (!existingUser && !store.getSettings().lastSeenVersion) store.setSettings({ lastSeenVersion: app.getVersion() })

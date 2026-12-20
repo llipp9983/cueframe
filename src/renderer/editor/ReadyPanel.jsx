@@ -1,7 +1,8 @@
 import { useStore } from '../store.js'
 import { api } from '../api.js'
-import { addBackground, addProps, addChat, addText, addAlert, saveProject } from './actions.js'
-import { showConnect, showTemplates } from '../dialogs/dialogStore.js'
+import { addBackground, addProps, addChat, addText, addAlert, saveProject, relinkMissingInFolder } from './actions.js'
+import { sceneCountdownTarget, formatCountdown } from '../../core/timer.js'
+import { showConnect, showTemplates, showObs } from '../dialogs/dialogStore.js'
 
 const Dot = ({ on }) => <span aria-hidden="true" style={{ width: 9, height: 9, borderRadius: '50%', flex: '0 0 auto', background: on ? 'var(--ok)' : 'var(--warn)' }} />
 
@@ -42,9 +43,12 @@ export default function ReadyPanel() {
   const ytweb = useStore((s) => s.ytweb)
   const soop = useStore((s) => s.soop)
   const sampleChat = useStore((s) => s.sampleChat)
+  const obs = useStore((s) => s.obs)
   const dirty = useStore((s) => s.dirty)
   const projectDir = useStore((s) => s.projectDir)
   const scenes = useStore((s) => s.scenes)
+  const missingCount = useStore((s) => s.layers.filter((l) => s.missing[l.id]).length)
+  const cdTarget = useStore((s) => sceneCountdownTarget(s.layers))
   const hasAlert = useStore((s) => s.allScenes().some((sc) => sc.layers.some((l) => l.kind === 'Alert')))
 
   const live = [['치지직', chzzk], ['YouTube', youtube], ['YouTube', ytweb], ['SOOP', soop]].filter(([, s]) => s.state === 'connected').map(([n]) => n)
@@ -68,6 +72,29 @@ export default function ReadyPanel() {
         state={sampleChat ? '샘플 채팅이 나오는 중입니다' : chatNames.length ? `${chatNames.join('·')} 연결됨` : '연결 안 됨 (나중에 해도 됩니다)'}
         action={chatOk ? '설정' : '연결'}
         onAction={() => showConnect()}
+      />
+      {missingCount > 0 && (
+        <Row ok={false} title="그림·영상 파일" state={`이 장면에서 ${missingCount}개를 찾지 못했습니다 (폴더를 옮겼을 수 있어요)`} action="폴더에서 찾기" onAction={relinkMissingInFolder} />
+      )}
+      {cdTarget !== null && (
+        <Row
+          ok={cdTarget > Date.now()}
+          title="카운트다운"
+          state={cdTarget > Date.now() ? `방송까지 ${formatCountdown(cdTarget - Date.now(), 'auto')} 남았습니다` : '정한 시각이 지났습니다. 방송 시각을 다시 맞춰 주세요'}
+          action={cdTarget > Date.now() ? null : '시각 고르기'}
+          onAction={() => {
+            const s = useStore.getState()
+            const l = s.layers.find((x) => x.kind === 'Text' && x.text?.mode === 'countdown' && x.text.targetAt)
+            if (l) s.select([l.id])
+          }}
+        />
+      )}
+      <Row
+        ok={obs.state === 'connected'}
+        title="OBS 가상 카메라"
+        state={obs.state === 'connected' ? (obs.virtualCam ? 'OBS에 연결됨, 가상 카메라가 켜져 있습니다' : 'OBS에 연결됨, 가상 카메라는 꺼져 있습니다') : '연결하면 여기서 가상 카메라를 켜고 끌 수 있어요 (선택)'}
+        action={obs.state === 'connected' ? '설정' : '연결'}
+        onAction={showObs}
       />
       <Row
         ok={hasAlert}

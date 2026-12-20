@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../api.js'
 import { Stage, Fit } from '../scene/SceneView.jsx'
+import { effectiveTransition } from '../../core/transitions.js'
 import TransitionStage from '../scene/TransitionStage.jsx'
 
 const EMPTY = { layers: [], output: { width: 1920, height: 1080, fps: 30, transition: 'fade' }, projectDir: null, sceneKey: null, diag: false }
@@ -62,12 +63,12 @@ export default function OutputApp() {
           <TransitionStage
             sceneKey={state.sceneKey}
             layers={state.layers}
-            transition={state.output.transition}
+            transition={effectiveTransition(state.output)}
             transitionImages={state.output.transitionImages ?? []}
             projectDir={state.projectDir}
-            renderPrev={(layers, dir) => <Stage layers={layers.filter((l) => l.kind !== 'Widget' && l.kind !== 'Alert')} projectDir={dir} chat={chat} scale={scale} />}
+            renderPrev={(layers, dir) => <Stage layers={layers.filter((l) => l.kind !== 'Widget' && l.kind !== 'Alert')} projectDir={dir} chat={chat} scale={scale} light={state.output.light} />}
           >
-            <Stage layers={state.layers} projectDir={state.projectDir} chat={chat} scale={scale} widgetLive widgetUrls={widgets} />
+            <Stage layers={state.layers} projectDir={state.projectDir} chat={chat} scale={scale} widgetLive widgetUrls={widgets} light={state.output.light} />
           </TransitionStage>
         )}
       </Fit>

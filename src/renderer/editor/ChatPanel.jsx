@@ -84,7 +84,8 @@ export default function ChatPanel({ layer }) {
       <Collapse id="chat-easy" title="쉬운 설정">
         {sl('글자 크기', 'fontSize', 10, 80)}
         {co('글자색', 'textColor')}
-        {co('닉네임 색', 'nickColor')}
+        {ck('닉네임 보이기', 'showNick')}
+        {s.showNick && co('닉네임 색', 'nickColor')}
         {co('배경색 (위)', 'bgColor')}
         {co('배경색 (아래)', 'bgColor2')}
         {sl('배경 투명도', 'bgOpacity', 0, 1, 0.01)}
@@ -152,6 +153,7 @@ export default function ChatPanel({ layer }) {
 
       </Collapse>
 <Collapse id="chat-nick" title="닉네임" defaultOpen={false}>
+      {ck('닉네임 보이기', 'showNick')}
       {sl('닉네임 크기', 'nickSize', 10, 80)}
       {co('닉네임 색', 'nickColor')}
       {ck('닉네임 굵게', 'nickBold')}

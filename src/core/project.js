@@ -43,7 +43,7 @@ export function emptyProject(name = '제목 없음') {
 export function normalizeOutput(o, { fromDisk = false } = {}) {
   const r = o && typeof o === 'object' ? o : {}
   const res = RESOLUTIONS.find((x) => x.width === r.width && x.height === r.height) ?? RESOLUTIONS[0]
-  return { width: res.width, height: res.height, fps: r.fps === 60 ? 60 : 30, transition: isTransition(r.transition) ? r.transition : 'fade',
+  return { width: res.width, height: res.height, fps: r.fps === 60 ? 60 : 30, light: r.light === true, transition: isTransition(r.transition) ? r.transition : 'fade',
     // 사진 전환에 쓰는 사진(최대 6장). 디스크에서 읽을 때는 프로젝트 안의 상대 경로만 받는다
     transitionImages: (Array.isArray(r.transitionImages) ? r.transitionImages : [])
       .filter((p) => typeof p === 'string' && p && p.length <= 600 && (!fromDisk || isSafeRelativePath(p)))
@@ -112,7 +112,7 @@ export function parseProject(text, { fromDisk = true } = {}) {
     if (sceneIds.has(id)) id = newId()
     sceneIds.add(id)
     const name = typeof s?.name === 'string' && s.name.trim() ? s.name.trim().slice(0, 40) : `장면 ${i + 1}`
-    return { id, name, layers: r.layers }
+    return { id, name, layers: r.layers, ...(s?.autoNext === true ? { autoNext: true } : {}) }
   })
   const activeSceneId = scenes.some((s) => s.id === data.activeSceneId) ? data.activeSceneId : scenes[0].id
   const project = {
@@ -155,6 +155,7 @@ export function serializeProject(project) {
   const scenes = (project.scenes?.length ? project.scenes : [{ id: 'main', name: '장면 1', layers: project.layers ?? [] }]).map((s) => ({
     id: s.id,
     name: s.name,
+    ...(s.autoNext === true ? { autoNext: true } : {}),
     layers: s.layers.map(serializeLayer),
   }))
   const out = {

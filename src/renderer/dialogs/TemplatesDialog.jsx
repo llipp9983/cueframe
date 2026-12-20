@@ -123,7 +123,7 @@ export default function TemplatesDialog({ d }) {
 
         <div ref={chatSection} className="section-title" style={{ marginTop: 18 }}>저챗 템플릿 (캐릭터가 앉아 이야기하는 방)</div>
         <div className="muted" style={{ marginBottom: 10, lineHeight: 1.6 }}>
-          방 그림이 배경이고 오른쪽에 방 분위기에 맞춘 반투명 채팅창이 있습니다. 시작한 뒤 캐릭터 그림(PNG)을 [＋ 추가 ▸ 소품 추가…]로 소파나 의자 위에 올려 주세요. 장면은 "저스트 채팅"과 채팅창 없는 "채팅 없이" 두 개입니다.
+          방 그림이 배경이고 오른쪽에 방 분위기에 맞춘 반투명 채팅창이 있습니다. 시작한 뒤 캐릭터 그림(PNG)을 [＋ 추가 ▸ 캐릭터 그림 올리기…]로 올리면 소파나 의자에 바로 앉습니다. 장면은 "저스트 채팅"과 채팅창 없는 "채팅 없이" 두 개입니다.
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
           {justChat.map((t) => (

@@ -25,6 +25,7 @@ contextBridge.exposeInMainWorld('api', {
   templatesDir: invoke('templates:dir'),
   templates: { listUser: invoke('templates:listUser'), importFile: invoke('templates:import'), exportFile: invoke('templates:export'), saveFromProject: invoke('templates:saveFromProject'), remove: invoke('templates:remove') },
   pickMedia: invoke('dialog:pickMedia'),
+  findInFolder: invoke('files:findInFolder'),
   message: invoke('dialog:message'),
   openProject: invoke('project:open'),
   chooseNewDir: invoke('project:chooseNewDir'),
@@ -86,6 +87,8 @@ contextBridge.exposeInMainWorld('api', {
   onYtwebStatus: on('ytweb:status'),
   soop: { status: invoke('soop:status'), connect: invoke('soop:connect'), disconnect: invoke('soop:disconnect') },
   onSoopStatus: on('soop:status'),
+  obs: { status: invoke('obs:status'), connect: invoke('obs:connect'), disconnect: invoke('obs:disconnect'), forget: invoke('obs:forget'), virtualCam: invoke('obs:virtualCam') },
+  onObsStatus: on('obs:status'),
   update: {
     state: invoke('update:state'),
     check: invoke('update:check'),

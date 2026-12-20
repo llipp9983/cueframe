@@ -3,7 +3,7 @@ import { useStore } from '../store.js'
 import { api } from '../api.js'
 import Icon from '../theme/Icon.jsx'
 import Pop, { PopItem } from './Pop.jsx'
-import { addBackground, addTable, addProps, addChat, addText, addWidget, addAlert, addParticles, saveProject } from './actions.js'
+import { addBackground, addTable, addProps, addChat, addText, addWidget, addAlert, addParticles, saveProject, addCharacter } from './actions.js'
 import { showConnect } from '../dialogs/dialogStore.js'
 import TransitionPreview from './TransitionPreview.jsx'
 import { RESOLUTIONS } from '../../core/project.js'
@@ -110,6 +110,7 @@ export default function BottomBars() {
             <PopItem close={close} label="배경 설정…" hint="이미지·영상" onClick={addBackground} />
             <PopItem close={close} label="테이블 추가…" onClick={addTable} />
             <PopItem close={close} label="소품 추가…" hint="여러 개 가능" onClick={addProps} />
+            <PopItem close={close} label="캐릭터 그림 올리기…" hint="저챗 방의 소파에 앉힘" onClick={addCharacter} />
             <PopItem close={close} label="채팅창 추가" onClick={addChat} />
             <div className="menu-sep" />
             <PopItem close={close} label="문구" hint="글자 넣기" onClick={() => addText('text')} />
@@ -174,6 +175,11 @@ export default function BottomBars() {
             <option value={30}>30fps</option>
             <option value={60}>60fps</option>
           </select>
+          <label htmlFor="o-light" title="PC가 느리거나 화면이 끊길 때 켜세요. 그림자·빛 번짐을 끄고, 눈·꽃잎 같은 효과를 절반으로 줄이고, 큰 장면 전환(파도·눈보라·도트·사진)을 부드러운 겹침으로 바꿉니다">가벼운 모드</label>
+          <label className="check" style={{ margin: 0 }}>
+            <input id="o-light" type="checkbox" checked={output.light === true} onChange={(e) => changeOutput({ light: e.target.checked })} />
+            끊길 때 켜기 (효과 줄임)
+          </label>
           <label htmlFor="o-tr" title="방송에 나가는 장면이 바뀔 때의 전환">장면 전환</label>
           <select id="o-tr" value={output.transition ?? 'fade'} onChange={(e) => changeOutput({ transition: e.target.value })}>
             {TRANSITIONS.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}

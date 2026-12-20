@@ -9,7 +9,8 @@ import ParticlesPanel from './ParticlesPanel.jsx'
 import ReadyPanel from './ReadyPanel.jsx'
 import { ColorRow } from './fields.jsx'
 import Collapse from './Collapse.jsx'
-import { relink, snapOn, placeSelectedOnTable, startRename } from './actions.js'
+import { relink, relinkMissingInFolder, snapOn, placeSelectedOnTable, startRename, seatSelected, scaleSelected } from './actions.js'
+import { seatsFor } from '../../core/templates.js'
 import { KIND_LABEL } from '../../core/layer.js'
 import { defaultFx, normalizeFx } from '../../core/fx.js'
 
@@ -132,6 +133,21 @@ export default function PropsPanel() {
 
       <EffectsSection layer={l} />
 
+      {l.kind === 'Prop' && (
+        <Collapse id="seat" title="캐릭터 자리 맞추기" defaultOpen={false}>
+          <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
+            {seatsFor(layers).map((_, n, a) => (
+              <button key={n} disabled={l.locked} onClick={() => seatSelected(n)} title="이 방의 소파·의자 자리에 맞춰 크기와 위치를 정합니다">{a.length > 1 ? `자리 ${n + 1}에 앉히기` : '소파·의자에 앉히기'}</button>
+            ))}
+            <button disabled={l.locked} onClick={() => scaleSelected(1.1)}>크게</button>
+            <button disabled={l.locked} onClick={() => scaleSelected(1 / 1.1)}>작게</button>
+          </div>
+          <div className="muted" style={{ marginTop: 6, whiteSpace: 'normal', lineHeight: 1.5 }}>
+            저챗 템플릿의 방 그림에서는 방마다 정해 둔 앉는 자리로 옮깁니다. 크기와 자리는 끌어서 더 다듬을 수 있습니다.
+          </div>
+        </Collapse>
+      )}
+
       {tableLike && (
         <Collapse id="table" title="테이블에 맞추기">
           <CheckRow label="테이블 윗면에 자동으로 맞추기" value={snapOn.value} onChange={(v) => { snapOn.value = v; force((n) => n + 1) }} />
@@ -146,6 +162,7 @@ export default function PropsPanel() {
       )}
 
       {missing[l.id] && <button style={{ marginTop: 10 }} onClick={() => relink(l.id)}>파일 다시 연결...</button>}
+      {missing[l.id] && Object.keys(missing).length > 0 && <button style={{ marginTop: 6 }} onClick={relinkMissingInFolder} title="폴더 하나를 고르면 빠진 파일을 같은 이름으로 모두 찾아 연결합니다">폴더에서 빠진 파일 모두 찾기…</button>}
       {l.kind === 'Particles' && l.particles && <ParticlesPanel layer={l} />}
       {l.kind === 'Text' && l.text && <TextPanel layer={l} />}
       {l.kind === 'Widget' && <WidgetPanel layer={l} />}

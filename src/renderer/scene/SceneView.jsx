@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from 'react'
+import { createContext, memo, useContext, useEffect, useRef, useState } from 'react'
 import { CANVAS_W, CANVAS_H, isVideoPath } from '../../core/layer.js'
 import { fxFilter, hasFx } from '../../core/fx.js'
 import ChatWindow from './ChatWindow.jsx'
@@ -6,6 +6,9 @@ import TextLayer from './TextLayer.jsx'
 import ParticlesLayer from './ParticlesLayer.jsx'
 import AlertLayer from './AlertLayer.jsx'
 import { mediaUrl } from './media.js'
+
+/** 가벼운 모드인지(그림자·빛 번짐을 끄고 분위기 효과를 줄인다). 무대(Stage)가 알려 준다. */
+export const LightContext = createContext(false)
 
 function Media({ layer, url, onError, onOk }) {
   const common = {
@@ -42,7 +45,7 @@ const l_scrollSeconds = (fx, width) => Math.max(2, (width / 2 / fx.scroll)).toFi
 function Fx({ fx, bg, width = 1920, children }) {
   if (!hasFx(fx)) return children
   let node = children
-  const filter = fxFilter(fx)
+  const filter = fxFilter(fx, useContext(LightContext))
   node = (
     <div style={{ width: '100%', height: '100%', filter, transform: bg && fx.blur > 0 ? 'scale(1.06)' : undefined }}>{node}</div>
   )
@@ -109,13 +112,15 @@ const LayerNode = memo(function LayerNode({ layer: l, projectDir, chat, missing,
 })
 
 /** 1920×1080 무대. 편집기 미리보기와 출력 창이 같은 컴포넌트를 쓴다. */
-export function Stage({ layers, projectDir, chat, scale = 1, missing = {}, onMedia, widgetLive = false, widgetUrls = {}, style }) {
+export function Stage({ layers, projectDir, chat, scale = 1, missing = {}, onMedia, widgetLive = false, widgetUrls = {}, style, light = false }) {
   return (
+    <LightContext.Provider value={light}>
     <div style={{ position: 'absolute', left: 0, top: 0, width: CANVAS_W, height: CANVAS_H, overflow: 'hidden', background: '#000', transformOrigin: '0 0', transform: `scale(${scale})`, ...style }}>
       {layers.map((l) => (
         <LayerNode key={l.id} layer={l} projectDir={projectDir} chat={l.kind === 'Chat' || l.kind === 'Alert' ? chat : undefined} missing={!!missing[l.id]} onMedia={onMedia} widgetLive={widgetLive} widgetUrl={widgetUrls[l.id]} />
       ))}
     </div>
+    </LightContext.Provider>
   )
 }
 

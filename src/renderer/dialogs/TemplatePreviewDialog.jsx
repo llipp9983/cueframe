@@ -68,7 +68,7 @@ export default function TemplatePreviewDialog({ d }) {
             <div>{t.sceneNames?.[0] ?? '대기 중'}: {count(t.wait)}</div>
             <div>{t.sceneNames?.[1] ?? '곧 시작'}: {count(soon)}</div>
             <div>장면 전환: {tr?.label ?? t.transition}</div>
-            {t.justChat && <div style={{ marginTop: 6 }}>캐릭터 그림(PNG)은 시작한 뒤 [＋ 추가 ▸ 소품 추가…]로 소파·의자 위에 올리세요.</div>}
+            {t.justChat && <div style={{ marginTop: 6 }}>캐릭터 그림(PNG)은 시작한 뒤 [＋ 추가 ▸ 캐릭터 그림 올리기…]로 소파·의자에 바로 앉히세요.</div>}
           </div>
         </div>
         <div style={{ width: 250, flex: '0 0 250px' }}>

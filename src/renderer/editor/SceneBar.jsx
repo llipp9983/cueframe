@@ -4,6 +4,7 @@ import Icon from '../theme/Icon.jsx'
 import Pop from './Pop.jsx'
 import { askYesNo } from '../dialogs/dialogStore.js'
 import { MAX_SCENES } from '../../core/project.js'
+import { sceneCountdownTarget } from '../../core/timer.js'
 
 function Tab({ scene, active, live, onSelect }) {
   const rename = useStore((s) => s.renameScene)
@@ -82,6 +83,8 @@ export default function SceneBar() {
   const addScene = useStore((s) => s.addScene)
   const deleteScene = useStore((s) => s.deleteScene)
   const setLiveFollow = useStore((s) => s.setLiveFollow)
+  const setAutoNext = useStore((s) => s.setSceneAutoNext)
+  const hasCountdown = useStore((s) => sceneCountdownTarget(s.layers) !== null)
   const moveScene = useStore((s) => s.moveScene)
   const locked = useStore((s) => s.broadcastLock)
   const effectiveLive = liveFollow ? activeId : liveId
@@ -109,6 +112,13 @@ export default function SceneBar() {
       </button>
       <Pop label={`방송: ${scenes.find((s) => s.id === effectiveLive)?.name ?? ''} ▾`} title="어떤 장면이 방송에 나가는지 정합니다" up={false} minWidth={300} style={{ maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
         <div style={{ padding: 10 }}>
+          <label className="check" title="이 장면에 카운트다운이 있으면, 0이 되는 순간 바로 다음 탭의 장면을 방송에 내보냅니다">
+            <input type="checkbox" checked={active?.autoNext === true} disabled={locked || scenes[scenes.length - 1]?.id === activeId} onChange={(e) => setAutoNext(activeId, e.target.checked)} />
+            '{active?.name}' 장면의 카운트다운이 끝나면 다음 장면으로 자동 전환
+          </label>
+          <div className="muted" style={{ margin: '4px 0 12px 22px', whiteSpace: 'normal', lineHeight: 1.5 }}>
+            {scenes[scenes.length - 1]?.id === activeId ? '맨 마지막 장면이라 넘어갈 장면이 없습니다.' : hasCountdown ? '카운트다운이 0이 되는 순간 다음 탭의 장면으로 바뀝니다.' : '이 장면에 카운트다운 문구가 없어서 아직 동작하지 않습니다.'}
+          </div>
           <label className="check">
             <input type="checkbox" checked={liveFollow} onChange={(e) => setLiveFollow(e.target.checked)} />
             편집 중인 장면을 바로 방송
